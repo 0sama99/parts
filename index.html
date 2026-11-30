@@ -103,6 +103,20 @@ header{position:sticky;top:0;z-index:20;background:var(--brand);color:var(--bran
 .cact .btn{padding:8px 12px;font-size:14.5px}
 .btn.added{background:var(--ok);color:var(--card)}
 .alts{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.mv{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.mv .last{border:1px solid var(--main-line);background:var(--main-bg);border-radius:10px;padding:8px 11px}
+.mv .last .l{font-size:12.5px;color:var(--muted)}
+.mv .last .v{font-weight:700;font-size:20px;margin:2px 0}
+.mv .last .s{font-size:13px;color:var(--muted)}
+.mv table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.mv th{font-weight:400;color:var(--muted);font-size:12.5px;text-align:start;padding:4px;border-bottom:1px solid var(--line)}
+.mv td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.mv td b{font-weight:700}
+.mv td .s{font-size:12px;color:var(--muted)}
+.mv tr.ret td b{color:var(--no)}
+.mv .msg{font-size:14px;color:var(--muted);padding:2px}
+.mv .rng{font-size:12px;color:var(--muted);margin-top:6px}
+.mv .all{margin-top:8px}
 .altrow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;font-size:14px}
 .altrow:active{background:var(--chip)}
 .altrow .pn{font-size:14.5px;font-weight:600}
@@ -217,7 +231,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
       <ol style="padding-inline-start:20px;margin-top:0">
         <li>افتح ملف <b>الموسى تويوتا.LZH</b> بـ WinRAR واستخرجه في مجلد.</li>
         <li>اضغط «اختيار الملفات» واختر هذي الثلاثة مع بعض (Ctrl + ضغطة):<br>
-          <bdi dir="ltr">IMISZZZZ.DBF</bdi> · <bdi dir="ltr">IMIDZZZZ.DBF</bdi> · <bdi dir="ltr">ALTER.DBF</bdi></li>
+          <bdi dir="ltr">IMISZZZZ.DBF</bdi> · <bdi dir="ltr">IMIDZZZZ.DBF</bdi> · <bdi dir="ltr">ALTER.DBF</bdi><br>
+          ولحركة الصنف أضف معها: <bdi dir="ltr">ITDZZZZZ.DBF</bdi> · <bdi dir="ltr">ITHZZZZZ.DBF</bdi></li>
         <li>بعد ما يقراها ويطلع الملخص، اضغط «ارفع للموقع».</li>
       </ol>
       <input type="file" id="uFiles" multiple accept=".dbf,.DBF">
@@ -342,6 +357,34 @@ async function buildCatalog(files, progress){
   P('ترتيب', 1);
   return { lines: rows.map(r => r[2]), stats: { count: rows.length, inStock, dataDate: imid.date, imisDate: imis.date } };
 }
+
+// حركة الصنف: files = {itd, ith}. بيع (01) ومرتجع مبيعات (02) بس، وبدون أي بيانات عملاء.
+// كل سطر: الرقم \t حركات مفصولة بـ ; من الأحدث، وكل حركة: التاريخ,رقم الفاتورة,الكمية,صافي الحبة بعد خصم الفاتورة (بدون ضريبة),R للمرتجع,نسبة الضريبة لو مو 15
+async function buildMoves(files, progress){
+  const P = (stage, f) => progress && progress(stage, f);
+  const vat = new Map();
+  await readDbf(files.ith, ['FCODE','FTRANSNO','FVATPER'], r => {
+    const c = r.FCODE.trim(); if (c !== '01' && c !== '02') return;
+    const v = r.FVATPER.trim(); vat.set(c + ':' + r.FTRANSNO.trim(), v === '' ? '' : String(Math.trunc(num(v))));
+  }, f => P('رؤوس الفواتير', f));
+  const by = new Map(); let count = 0, from = '', to = '';
+  const itd = await readDbf(files.itd, ['FCODE','FTRANSNO','FITEMNO','FQTY','FITEMNETP','FDATE'], r => {
+    const c = r.FCODE.trim(); if (c !== '01' && c !== '02') return;
+    const pn = r.FITEMNO.trim(), d = r.FDATE.trim(), no = r.FTRANSNO.trim(), q = num(r.FQTY);
+    if (!pn || !/^\d{8}$/.test(d) || !q) return;
+    let v = vat.get(c + ':' + no); if (v === undefined || v === '15') v = '';
+    let l = by.get(pn); if (!l){ l = []; by.set(pn, l); }
+    l.push([d, no, fmt(q), fmt(num(r.FITEMNETP)), c === '02' ? 'R' : '', v]);
+    count++; if (!from || d < from) from = d; if (d > to) to = d;
+  }, f => P('سطور الفواتير', f));
+  const lines = [];
+  for (const [pn, l] of by){
+    l.sort((a, b) => a[0] !== b[0] ? (a[0] < b[0] ? 1 : -1) : (+b[1] || 0) - (+a[1] || 0));
+    lines.push(pn + '\t' + l.map(x => x.join(',').replace(/,+$/, '')).join(';'));
+  }
+  lines.sort();
+  return { lines, stats: { items: by.size, count, from, to, dataDate: itd.date } };
+}
 /*BUILDER-END*/
 
 /*APP-START*/
@@ -425,6 +468,59 @@ function staffLine(l){
 }
 function staffLines(lines){ return lines.map(staffLine); }
 const CATCOL = () => STAFF ? ['staff', 'staff_chunks'] : ['catalog', 'catalog_chunks'];
+/* ---------- حركة الصنف (المدير بس) ----------
+   تنحفظ داخل مجموعة catalog (المدير بس يقرأها حسب القواعد): catalog/mv_meta + catalog/mv_<نسخة>_<i>.
+   تتحمّل أول ما تضغط «حركة الصنف»، مو مع فتح الموقع. الموظف ما يطلبها أبداً. */
+let MV = null, MVMETA = null;
+function setMoves(text, meta){
+  MV = new Map(); MVMETA = meta || null;
+  if (text) for (const l of text.split('\n')){ const t = l.indexOf('\t'); if (t > 0) MV.set(l.slice(0, t), l.slice(t + 1)); }
+}
+async function loadMoves(){
+  if (MV) return;
+  if (STAFF) throw new Error('غير متاح');
+  const cached = await idbGet('moves').catch(() => null);
+  if (DEMO){ setMoves(cached && cached.text, cached && cached.meta); return; }
+  const { f } = FB;
+  const s = await timeout(f.getDoc(f.doc(db, 'catalog', 'mv_meta')), 12000);
+  const meta = s.exists() ? s.data() : null;
+  if (!meta){ setMoves('', null); return; }
+  if (cached && cached.meta && cached.meta.version === meta.version){ setMoves(cached.text, cached.meta); return; }
+  const parts = await Promise.all(Array.from({ length: meta.chunks }, async (_, i) => {
+    const d = await f.getDoc(f.doc(db, 'catalog', `mv_${meta.version}_${i}`));
+    if (!d.exists()) throw new Error('جزء ناقص من بيانات الحركة، ارفعها من جديد');
+    return gunzip(d.data().d.toUint8Array());
+  }));
+  const text = parts.join('\n');
+  const m = { version: meta.version, from: meta.from, to: meta.to, items: meta.items, count: meta.count };
+  await idbSet('moves', { text, meta: m }).catch(() => {});
+  setMoves(text, m);
+}
+const dmy = d => d && d.length === 8 ? `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : '';
+function mvList(pn){
+  const raw = MV && MV.get(pn); if (!raw) return [];
+  return raw.split(';').map(e => {
+    const [d, no, q, net, t, v] = e.split(',');
+    const n = +net || 0, vp = v ? +v : 15;
+    return { d, no, q: +q || 0, ret: t === 'R', inc: vp === 15 ? withVat(n) : Math.round(Math.round(n * 100) * (100 + vp) / 100) / 100 };
+  });
+}
+function mvRows(list){
+  return list.map(x => `<tr class="${x.ret ? 'ret' : ''}"><td><b class="n">${dmy(x.d)}</b><div class="s">${x.ret ? 'مرتجع' : 'فاتورة'} <bdi class="n" dir="ltr">${esc(x.no)}</bdi></div></td><td><b>${N(x.q, Number.isInteger(x.q) ? 0 : 2)}</b></td><td><b>${x.inc ? money(x.inc) : '—'}</b>${x.ret ? '<div class="s">↩️ مرتجع</div>' : ''}</td></tr>`).join('');
+}
+function mvHtml(r, all){
+  if (!MVMETA) return '<div class="msg">بيانات حركة الأصناف ما انرفعت للحين. حدّث البيانات من كمبيوتر المحل (☰ ← «تحديث البيانات») مع ملفي <bdi dir="ltr">ITDZZZZZ.DBF</bdi> و <bdi dir="ltr">ITHZZZZZ.DBF</bdi>.</div>';
+  const rng = `<div class="rng">الحركات من ${dmy(MVMETA.from)} إلى ${dmy(MVMETA.to)} · بيع ومرتجع مبيعات</div>`;
+  const list = mvList(r.pn);
+  if (!list.length) return `<div class="msg">ما فيه حركة بيع لهالقطعة في هالفترة.</div>${rng}`;
+  const last = list.find(x => !x.ret);
+  const top = last
+    ? `<div class="last"><div class="l">آخر سعر بعناه (للحبة، شامل الضريبة)</div><div class="v">${last.inc ? money(last.inc) + ' ريال' : '—'}</div><div class="s">${dmy(last.d)} · الكمية ${N(last.q, Number.isInteger(last.q) ? 0 : 2)}</div></div>`
+    : '<div class="last"><div class="l">آخر سعر بعناه (للحبة، شامل الضريبة)</div><div class="s">ما انباعت في هالفترة، فيه مرتجع بس</div></div>';
+  const shown = all ? list : list.slice(0, 5);
+  const more = !all && list.length > 5 ? `<button class="btn sec all" data-act="mvall" data-i="${r.i}">عرض الكل (${N(list.length)})</button>` : '';
+  return `${top}<table><thead><tr><th>التاريخ</th><th>الكمية</th><th>سعر الحبة شامل</th></tr></thead><tbody>${mvRows(shown)}</tbody></table>${more}${rng}`;
+}
 /* ---------- الكتالوج في الذاكرة ---------- */
 function loadText(text, meta){
   const lines = text ? text.split('\n') : [];
@@ -561,8 +657,9 @@ function card(r, open){
     <div class="desc">${r.ar ? `<div>${esc(r.ar)}</div>` : ''}${r.en ? `<div class="en">${esc(r.en)}</div>` : ''}${!r.ar && !r.en ? '<div class="hint" style="margin:0">بدون وصف</div>' : ''}</div>
     <div class="stats">${stockHtml(r)}</div>
     <div class="prices">${prices}</div>
-    <div class="cact"><div class="qty cqty"><span>الكمية</span><button data-act="cqm" data-i="${r.i}">−</button><b class="n" data-cqn="${r.i}">${cardQty(r)}</b><button data-act="cqp" data-i="${r.i}">+</button></div><button class="btn ${inB ? 'added' : ''}" data-act="add" data-i="${r.i}">${addLabel(r, inB)}</button>${altBtn}</div>
+    <div class="cact"><div class="qty cqty"><span>الكمية</span><button data-act="cqm" data-i="${r.i}">−</button><b class="n" data-cqn="${r.i}">${cardQty(r)}</b><button data-act="cqp" data-i="${r.i}">+</button></div><button class="btn ${inB ? 'added' : ''}" data-act="add" data-i="${r.i}">${addLabel(r, inB)}</button>${altBtn}<button class="btn sec" data-act="mv" data-i="${r.i}">📈 حركة الصنف</button></div>
     <div class="alts hidden" data-alts="${r.i}"></div>
+    <div class="mv hidden" data-mv="${r.i}"></div>
   </div>`;
 }
 function staffCard(r){
@@ -872,10 +969,14 @@ function pickFiles(list){
   for (const f of list){
     const n = f.name.toUpperCase(); names.push(f.name);
     if (n.includes('IMISZZZZ')) UPFILES.imis = f; else if (n.includes('IMIDZZZZ')) UPFILES.imid = f; else if (n.startsWith('ALTER')) UPFILES.alter = f;
+    else if (n.includes('ITDZZZZZ')) UPFILES.itd = f; else if (n.includes('ITHZZZZZ')) UPFILES.ith = f;
   }
   const need = [['imis','IMISZZZZ.DBF'],['imid','IMIDZZZZ.DBF'],['alter','ALTER.DBF']];
-  $('uList').innerHTML = need.map(([k, n]) => `<li class="${UPFILES[k] ? 'ok' : 'no'}">${UPFILES[k] ? '✓' : '✗'} <bdi dir="ltr">${n}</bdi>${UPFILES[k] ? ' — ' + N(UPFILES[k].size / 1048576, 1) + ' MB' : ' — ناقص'}</li>`).join('');
-  $('uRead').disabled = !need.every(([k]) => UPFILES[k]);
+  const opt = [['itd','ITDZZZZZ.DBF'],['ith','ITHZZZZZ.DBF']];
+  const anyMv = opt.some(([k]) => UPFILES[k]), mvOk = opt.every(([k]) => UPFILES[k]);
+  $('uList').innerHTML = need.map(([k, n]) => `<li class="${UPFILES[k] ? 'ok' : 'no'}">${UPFILES[k] ? '✓' : '✗'} <bdi dir="ltr">${n}</bdi>${UPFILES[k] ? ' — ' + N(UPFILES[k].size / 1048576, 1) + ' MB' : ' — ناقص'}</li>`).join('')
+    + opt.map(([k, n]) => `<li class="${UPFILES[k] ? 'ok' : anyMv ? 'no' : 'hint'}">${UPFILES[k] ? '✓' : anyMv ? '✗' : '–'} <bdi dir="ltr">${n}</bdi>${UPFILES[k] ? ' — ' + N(UPFILES[k].size / 1048576, 1) + ' MB' : anyMv ? ' — ناقص (لحركة الصنف لازم الملفين)' : ' — لحركة الصنف (اختياري)'}</li>`).join('');
+  $('uRead').disabled = !need.every(([k]) => UPFILES[k]) || (anyMv && !mvOk);
   $('uSum').innerHTML = ''; $('uUpload').classList.add('hidden'); BUILT = null;
 }
 function uProg(msg, f){ $('uBarW').classList.remove('hidden'); $('uBar').style.width = Math.round(f * 100) + '%'; $('uMsg').textContent = msg; }
@@ -884,12 +985,15 @@ async function readFiles(){
   try {
     const stages = { 'الأصناف': [0, .45], 'الكميات': [.45, .9], 'البدائل': [.9, .97], 'ترتيب': [.97, 1] };
     BUILT = await buildCatalog(UPFILES, (st, f) => { const [a, b] = stages[st]; uProg(`أقرأ ${st}…`, a + (b - a) * f); });
+    if (UPFILES.itd && UPFILES.ith) BUILT.mv = await buildMoves(UPFILES, (st, f) => uProg(`أقرأ ${st}…`, st === 'رؤوس الفواتير' ? 0.4 * f : 0.4 + 0.6 * f));
     const s = BUILT.stats, old = CAT && CAT.meta;
+    const ms = BUILT.mv && BUILT.mv.stats;
     uProg('خلصت القراءة ✓', 1);
     $('uSum').innerHTML = `<table class="sum">
       <tr><td>تاريخ بيانات النظام</td><td><bdi dir="ltr">${esc(s.dataDate)}</bdi></td></tr>
       <tr><td>عدد القطع</td><td>${N(s.count)}${old && old.count ? ` <span class="hint">(قبل: ${N(old.count)})</span>` : ''}</td></tr>
       <tr><td>المتوفر (رصيد أكبر من صفر)</td><td>${N(s.inStock)}${old && old.inStock ? ` <span class="hint">(قبل: ${N(old.inStock)})</span>` : ''}</td></tr>
+      ${ms ? `<tr><td>حركة الصنف (بيع ومرتجع)</td><td>${N(ms.count)} حركة · ${N(ms.items)} قطعة<br><span class="hint">من ${dmy(ms.from)} إلى ${dmy(ms.to)}</span></td></tr>` : ''}
     </table>`;
     $('uUpload').textContent = DEMO ? 'احفظ على هالجهاز (وضع التجربة)' : 'ارفع للموقع';
     $('uUpload').classList.remove('hidden');
@@ -903,8 +1007,10 @@ async function upload(){
     const s = BUILT.stats; const version = String(Date.now());
     const meta = { version, count: s.count, inStock: s.inStock, dataDate: s.dataDate };
     const text = BUILT.lines.join('\n');
+    const mv = BUILT.mv, mvMeta = mv ? { version, from: mv.stats.from, to: mv.stats.to, items: mv.stats.items, count: mv.stats.count } : null;
     if (DEMO){
       await idbSet('catalog', { text, meta });
+      if (mv) await idbSet('moves', { text: mv.lines.join('\n'), meta: mvMeta });
     } else {
       uProg('أضغط البيانات…', 0);
       const chunks = await makeChunks(BUILT.lines, f => uProg('أضغط البيانات…', 0.3 * f));
@@ -921,6 +1027,18 @@ async function upload(){
         uProg(`أرفع نسخة الموظف… ${i + 1} من ${sch.length}`, 0.7 + 0.2 * (i + 1) / sch.length);
       }
       await f.setDoc(f.doc(db, 'staff', 'meta'), { version, count: s.count, dataDate: s.dataDate, chunks: sch.length, bytes: sch.reduce((a, c) => a + c.length, 0), uploadedAt: f.serverTimestamp(), uploadedBy: USER.email });
+      // حركة الصنف (لو انرفع ITD و ITH): داخل مجموعة catalog، المدير بس
+      if (mv){
+        const oldMv = await f.getDoc(f.doc(db, 'catalog', 'mv_meta'));
+        const mch = await makeChunks(mv.lines, x => uProg('أجهز حركة الصنف…', 0.9 + 0.01 * x));
+        for (let i = 0; i < mch.length; i++){
+          await f.setDoc(f.doc(db, 'catalog', `mv_${version}_${i}`), { d: f.Bytes.fromUint8Array(mch[i]) });
+          uProg(`أرفع حركة الصنف… ${i + 1} من ${mch.length}`, 0.91 + 0.02 * (i + 1) / mch.length);
+        }
+        await f.setDoc(f.doc(db, 'catalog', 'mv_meta'), { ...mvMeta, chunks: mch.length, bytes: mch.reduce((a, c) => a + c.length, 0), uploadedAt: f.serverTimestamp(), uploadedBy: USER.email });
+        if (oldMv.exists()){ const o = oldMv.data(); if (o.version !== version) await Promise.all(Array.from({ length: o.chunks || 0 }, (_, i) => f.deleteDoc(f.doc(db, 'catalog', `mv_${o.version}_${i}`)))); }
+        await idbSet('moves', { text: mv.lines.join('\n'), meta: mvMeta }).catch(() => {});
+      }
       uProg('أنظف النسخة القديمة…', 0.93);
       for (const col of ['catalog_chunks', 'staff_chunks']){
         const old = await f.getDocs(f.query(f.collection(db, col), f.where('v', '!=', version)));
@@ -929,6 +1047,7 @@ async function upload(){
       await idbSet('catalog', { text, meta, role: 'admin' }).catch(() => {});
     }
     loadText(text, meta);
+    if (mv) setMoves(mv.lines.join('\n'), mvMeta);
     uProg('تم التحديث ✓', 1);
     toast('تم تحديث البيانات ✓'); banner(DEMO ? 'وضع التجربة: البيانات محفوظة على هالجهاز بس.' : '');
     btn.classList.add('hidden'); BUILT = null;
@@ -1138,6 +1257,14 @@ $('results').addEventListener('click', async e => {
   else if (act === 'add'){ const r = row(+b.dataset.i); toggleBasket(+b.dataset.i); const inB = BASKET.some(x => x.pn === r.pn); b.classList.toggle('added', inB); b.textContent = addLabel(r, inB); }
   else if (act === 'alts'){ const box = document.querySelector(`[data-alts="${b.dataset.i}"]`); if (box.classList.contains('hidden') && !box.innerHTML) box.innerHTML = altsHtml(row(+b.dataset.i)); box.classList.toggle('hidden'); }
   else if (act === 'dm' || act === 'dp'){ const i = +b.dataset.i; const cur = +document.querySelector(`[data-din="${i}"]`).value || 0; setDisc(i, act === 'dp' ? Math.floor(cur) + 1 : Math.ceil(cur) - 1); }
+  else if (act === 'mv' && !STAFF){
+    const i = +b.dataset.i, box = document.querySelector(`[data-mv="${i}"]`);
+    if (!box.classList.contains('hidden')){ box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    if (!MV){ box.innerHTML = '<div class="msg">أحمّل حركة الصنف…</div>'; try { await loadMoves(); } catch(err){ box.innerHTML = `<div class="msg">ما قدرت أحمّل حركة الصنف: ${esc(err.message)}</div>`; return; } }
+    box.innerHTML = mvHtml(row(i));
+  }
+  else if (act === 'mvall' && !STAFF){ const i = +b.dataset.i; document.querySelector(`[data-mv="${i}"]`).innerHTML = mvHtml(row(i), true); }
   else if (act === 'reset'){ resetPrice(+b.dataset.i); }
   else if (act === 'cqm' || act === 'cqp'){ setCardQty(+b.dataset.i, act === 'cqp' ? 1 : -1); }
   else if (act === 'go'){ $('q').value = b.dataset.pn; doSearch(b.dataset.pn); window.scrollTo({ top: 0 }); }
@@ -1155,7 +1282,7 @@ $('menuBtn').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('h
 document.addEventListener('click', () => $('menu').classList.add('hidden'));
 $('mSearch').onclick = () => goSearch();
 $('mUpdate').onclick = () => { show('vUpdate'); };
-$('mReload').onclick = async () => { await idbClear(); try { await openCatalog(true); } catch(e){ banner('ما قدرت أحمّل: ' + esc(e.message)); goSearch(); } };
+$('mReload').onclick = async () => { await idbClear(); MV = null; MVMETA = null; try { await openCatalog(true); } catch(e){ banner('ما قدرت أحمّل: ' + esc(e.message)); goSearch(); } };
 $('mLogout').onclick = async () => { await idbClear(); BASKET = []; saveBasket(); if (!DEMO && auth) await FB.a.signOut(auth); location.reload(); };
 $('uFiles').onchange = e => pickFiles(e.target.files);
 $('uRead').onclick = readFiles;
@@ -1239,7 +1366,7 @@ async function start(){
     }
   });
 }
-window.__app = { search: q => search(q).map(row), doSearch, replyText, buildQuotePdf, staffLine, companyNo, get STAFF(){ return STAFF; }, get CAT(){ return CAT; }, get BASKET(){ return BASKET; } };
+window.__app = { search: q => search(q).map(row), doSearch, replyText, buildQuotePdf, staffLine, companyNo, get STAFF(){ return STAFF; }, get CAT(){ return CAT; }, get BASKET(){ return BASKET; }, get MV(){ return MV; }, get MVMETA(){ return MVMETA; } };
 start();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
