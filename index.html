@@ -1237,7 +1237,8 @@ async function shareQuote(){
     const fname = `عرض سعر - الموسى${cust ? ' - ' + cust : ''} - ${ymd(new Date())}.pdf`;
     const file = new File([pdf], fname, { type: 'application/pdf' });
     window.__lastQuote = pdf;
-    if (navigator.canShare && navigator.canShare({ files: [file] })){
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })){
       try { await navigator.share({ files: [file], title: 'عرض سعر' }); } catch(e){ if (e.name !== 'AbortError') throw e; }
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
