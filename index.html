@@ -262,7 +262,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
     <div id="rTot"></div>
     <div id="rShipBox"></div>
     <label class="chk"><input type="checkbox" id="rShowPn"> إظهار رقم القطعة للزبون</label>
-    <div class="aonly"><div class="hint" style="margin-top:8px">تقدر تعدّل النص قبل الإرسال:</div>
+    <div class="aonly"><label class="chk"><input type="checkbox" id="rShort"> رد مختصر (أسماء القطع والمجموع بس)</label><div class="hint" style="margin-top:8px">تقدر تعدّل النص قبل الإرسال:</div>
     <textarea id="rText"></textarea>
     <input class="ph" id="rPhone" type="tel" inputmode="tel" placeholder="رقم الزبون (اختياري)"></div>
     <input class="ph" id="rCust" type="text" placeholder="اسم العميل لعرض السعر (اختياري)" style="direction:rtl;text-align:right">
@@ -767,7 +767,7 @@ function effPrices(){
 }
 function bRow(b){ if (!CAT) return null; const j = exactIdx(b.pn); return j >= 0 ? row(j) : null; }
 function renderBasketBar(){ $('rCount').textContent = BASKET.length; $('rbar').classList.toggle('hidden', !BASKET.length || $('vSearch').classList.contains('hidden')); }
-let SHOW_PN = false; // رقم القطعة ما يظهر للزبون إلا إذا اخترت
+let SHORT = false; let SHOW_PN = false; // رقم القطعة ما يظهر للزبون إلا إذا اخترت
 const ORDER_DISC = 20; // خصم الطلبية الافتراضي ٪ من سعر الشركه دايم (بدون ضريبة)، وإذا القطعة ما لها سعر شركه فمن سعر البيع
 const ORDER_TYPES = {
   urgent: { label: 'طلب مستعجل', time: 'يوصل خلال يومين تقريباً' },
@@ -788,7 +788,42 @@ function policyText(){
   return `سياسة الاستبدال والاسترجاع: ${what} لا يُقبل إرجاعها أو استبدالها بعد الشراء، ما عدا حالات العيب المصنعي.`;
 }
 function isOrder(b){ return !b.avail && b.order !== 'none'; } // '' = طلبية ما انختار نوعها للحين
-function replyText(){
+function replyText(){ return SHORT ? shortText() : fullText(); }
+function custName(b){
+  let name = (b.name || '').trim();
+  if (!SHOW_PN && !b.nameEdited) name = name.replace(/\S*\d{4,}-[A-Z0-9]{3,}\S*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+  return name || 'قطعة غيار';
+}
+function shortText(){
+  const L = ['السلام عليكم ورحمة الله وبركاته', ''];
+  const E = effPrices(); let total = 0, priced = 0, japan = false;
+  const nm = b => `🔹 ${custName(b)}${SHOW_PN ? ` (\u200E${customerNo(b.pn)}\u200F)` : ''}`;
+  const line = b => { const u = E.get(b).unit; if (u){ total += Math.round(u * b.qty * 100) / 100; priced++; }
+    return `${nm(b)}${b.qty > 1 ? ` × ${b.qty}` : ''}${b.elec ? ' ⚡' : ''}`; };
+  const grp = (head, arr) => { if (!arr.length) return; L.push(head); arr.forEach(b => L.push(line(b))); L.push(''); };
+  grp('✅ متوفرة:', BASKET.filter(b => b.avail));
+  for (const k of ['urgent', 'normal', 'japan', '']){
+    const arr = BASKET.filter(b => isOrder(b) && (k ? b.order === k : !['urgent', 'normal', 'japan'].includes(b.order))); if (!arr.length) continue;
+    const t = ORDER_TYPES[k]; if (k === 'japan') japan = true;
+    L.push(t ? `📦 غير متوفرة ونقدر نطلبها (${t.label}):` : '📦 غير متوفرة ونقدر نطلبها لك:'); if (t) L.push(`⏱️ ${t.time}`);
+    arr.forEach(b => L.push(line(b))); L.push('');
+  }
+  const no = BASKET.filter(b => !b.avail && !isOrder(b));
+  if (no.length){ L.push('❌ غير متوفرة حالياً:'); no.forEach(b => L.push(nm(b))); L.push(''); }
+  const ship = shipFee();
+  if (priced){
+    L.push(`💰 المجموع: ${fmt2(total)} ريال شامل الضريبة`);
+    if (ship){ L.push(`🚚 رسوم الشحن: ${fmt2(ship)} ريال`); L.push(`💰 الإجمالي مع الشحن: ${fmt2(r2(total + ship))} ريال`); }
+    L.push('');
+  }
+  const pol = policyText();
+  if (japan) L.push('⚠️ الطلب من اليابان ممكن يجينا فيه إشعار إن تصنيع القطعة متوقف.');
+  if (pol) L.push('⚠️ ' + pol);
+  if (japan || pol) L.push('');
+  L.push('الموسى لقطع غيار تويوتا ولكزس وديهاتسو');
+  return L.join('\n');
+}
+function fullText(){
   const L = ['السلام عليكم ورحمة الله وبركاته', ''];
   let total = 0, priced = 0, orders = 0, japan = false;
   const E = effPrices();
@@ -1289,9 +1324,10 @@ $('uFiles').onchange = e => pickFiles(e.target.files);
 $('uRead').onclick = readFiles;
 $('uUpload').onclick = upload;
 $('uBack').onclick = goSearch;
-$('rOpen').onclick = openSheet;
+$('rOpen').onclick = () => { SHORT = false; $('rShort').checked = false; openSheet(); }; // الرد المختصر يرجع فاضي كل ما ينفتح الرد
 $('rClose').onclick = () => $('rSheet').classList.add('hidden');
 $('rPdf').onclick = shareQuote;
+$('rShort').onchange = e => { SHORT = e.target.checked; $('rText').value = replyText(); };
 $('rShowPn').onchange = e => { SHOW_PN = e.target.checked; $('rText').value = replyText(); };
 $('rItems').addEventListener('input', e => {
   const n = e.target.dataset.nm; if (n == null) return;
