@@ -169,6 +169,35 @@ table.sum td{border-bottom:1px solid var(--line);padding:7px 4px}
 table.sum td:last-child{text-align:left;font-weight:700}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--toast);color:var(--bg);padding:9px 16px;border-radius:999px;z-index:60;font-size:14.5px}
 body.staff .aonly{display:none!important}
+.impbtn{width:100%;margin:0 0 10px}
+.box textarea{width:100%;min-height:190px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:16px;line-height:1.6;background:var(--card);color:var(--ink)}
+.whead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.whead .t{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.whead .t .btn{margin-inline-start:auto;padding:5px 12px;font-size:14px}
+.whead .bar{margin:8px 0}
+.whead .c{font-size:14.5px;color:var(--muted)}
+.whead .c b{color:var(--ink)}
+.wsub{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:5px 9px}
+.wtot{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:0 4px 10px}
+.wbar{position:fixed;inset-inline:0;bottom:0;z-index:30;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:var(--card);border-top:1px solid var(--line)}
+.wbar .in{max-width:736px;margin:0 auto}
+.wbar .row+.row{margin-top:8px}
+.wbar .lbl{font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.wbar .btn{padding:11px 6px}
+#vWalk .card [data-act="add"]{display:none}
+#vWalk{padding-bottom:90px}
+.crop{display:block;max-width:100%;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
+.dbt{border:2px solid var(--p485);border-radius:12px;padding:9px;margin:8px 0}
+.dbt .crop{margin-top:0}
+.dbt .dl{font-size:15px;overflow-wrap:anywhere}
+.dbt .r{display:flex;gap:8px;margin-top:8px}
+.dbt input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:9px;padding:7px 4px;font-size:16px;font-weight:700;direction:ltr;text-align:center;background:var(--card);color:var(--ink)}
+.dbt .btn{padding:7px 11px;font-size:14.5px}
+.inote{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px}
+.inote.bad{background:var(--nobg);color:var(--no)}
+.inote span{flex:1;min-width:0;overflow-wrap:anywhere}
+.inote .lf{display:block;margin-top:4px;color:var(--ink);max-height:150px;overflow:auto}
+.inote .btn{padding:6px 11px;font-size:14px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
 </style>
 </head>
@@ -221,8 +250,28 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
       <button class="btn" id="sBtn">بحث</button>
     </form>
     <div class="hint" id="sInfo">اكتب رقم القطعة بأي شكل (بشرطة أو بدونها)، أو كلمات من الوصف بالعربي أو الإنجليزي. قطع لكزس تنبحث تلقائياً بحرف X.</div>
+    <button class="btn sec impbtn aonly" id="impOpen">📥 استيراد قائمة</button>
+    <button class="btn danger impbtn aonly hidden" id="impDrop">مسح قائمة الزبون</button>
     <div id="results"></div>
   </section>
+
+  <!-- استيراد قائمة -->
+  <section id="vImport" class="hidden">
+    <div class="box" style="max-width:640px;margin-top:8px">
+      <h2>استيراد قائمة الزبون</h2>
+      <textarea id="iText" dir="auto" autocomplete="off" spellcheck="false" placeholder="الصق رسالة الزبون هنا، الموقع يطلع الأرقام والكميات منها"></textarea>
+      <button class="btn sec" id="iPick" style="width:100%;margin-top:8px">📎 أو اختر ملف أو صورة</button>
+      <input type="file" id="iFile" class="hidden" multiple accept=".pdf,.xlsx,.xls,.csv,.txt,image/*">
+      <div class="hint center" style="margin:6px 0 0">إكسل، PDF، أو صور (تقدر تختار أكثر من صورة)</div>
+      <div id="iProg" class="hidden"><div class="hint" id="iMsg" style="margin:10px 0 0"></div><div class="bar"><i id="iBar"></i></div></div>
+      <div id="iSum"></div>
+      <button class="btn sec" id="iBack" style="width:100%;margin-top:8px">رجوع للبحث</button>
+      <button class="btn danger hidden" id="iClear" style="width:100%;margin-top:8px">مسح القائمة</button>
+    </div>
+  </section>
+
+  <!-- رقم ورا رقم -->
+  <section id="vWalk" class="hidden"><div id="wBody"></div></section>
 
   <!-- التحديث -->
   <section id="vUpdate" class="hidden">
@@ -255,6 +304,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
 <div class="rbar hidden" id="rbar">
   <button class="btn" id="rOpen"><span id="rOpenL">💬 الرد على الزبون</span> (<bdi class="n" id="rCount">0</bdi>)</button>
 </div>
+<div class="wbar hidden" id="wbar"><div class="in" id="wBtns"></div></div>
 <div class="sheet hidden" id="rSheet">
   <div class="in">
     <div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1" id="rTitle">الرد على الزبون</b><button class="btn sec" id="rClose" style="padding:6px 12px">إغلاق</button></div>
@@ -423,8 +473,8 @@ let TOT = null; // المجموع شامل الضريبة اللي كتبته ب
 let DGAP = +(localStorage.getItem('discGap') || 10);
 
 /* ---------- واجهة عامة ---------- */
-const views = ['vLogin','vLoading','vSearch','vUpdate'];
-function show(v){ views.forEach(x => $(x).classList.toggle('hidden', x !== v)); $('rbar').classList.toggle('hidden', v !== 'vSearch' || !BASKET.length); }
+const views = ['vLogin','vLoading','vSearch','vUpdate','vImport','vWalk'];
+function show(v){ views.forEach(x => $(x).classList.toggle('hidden', x !== v)); $('rbar').classList.toggle('hidden', v !== 'vSearch' || !BASKET.length); $('wbar').classList.toggle('hidden', v !== 'vWalk'); if (v !== 'vWalk'){ $('wBody').innerHTML = ''; $('wBtns').innerHTML = ''; } impBtn(); }
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 1800); }
 function banner(t){ $('banner').innerHTML = t || ''; $('banner').classList.toggle('hidden', !t); }
 function loading(msg, frac, sub){ show('vLoading'); $('ldMsg').textContent = msg; $('ldBar').style.width = Math.round((frac || 0) * 100) + '%'; $('ldSub').textContent = sub || ''; }
@@ -444,6 +494,7 @@ function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('mou
 async function idbGet(k){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); }
 async function idbSet(k, v){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
 async function idbClear(){ const d = await idb(); return new Promise(res => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').clear(); t.oncomplete = () => res(); }); }
+async function idbDrop(keys){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); for (const k of keys) t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
 
 /* ---------- ضغط ---------- */
 async function gz(text){ const s = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip')); return new Uint8Array(await new Response(s).arrayBuffer()); }
@@ -680,11 +731,16 @@ function staffCard(r){
 // الموظف: السعر ما ينزل تحت الحد (أدنى سعر أو التكلفة). الحد ما ينكتب له — يرجع السعر للأصلي
 const BELOW_MSG = 'هذا السعر أقل من المسموح، رجّعته للسعر الأصلي';
 function belowFloor(r, net){ return STAFF && r && r.min > 0 && net > 0 && net < r.min - 0.004; }
-function cardQty(r){ const b = BASKET.find(x => x.pn === r.pn); return b ? b.qty : (CQTY.get(r.pn) || 1); }
+function cardQty(r){ const w = walkQty(r.pn); if (w) return w.q; const b = BASKET.find(x => x.pn === r.pn); return b ? b.qty : (CQTY.get(r.pn) || 1); }
 // لو كتبت السعر شامل الضريبة، نستخدم رقمك بالضبط (بعض الأرقام مثل 33 ما لها سعر بدون ضريبة بهللات يعطيها بالضبط)
 function incOf(r, net){ const t = VINC.get(r.pn); return t != null && POVR.get(r.pn) === net ? t : withVat(net); }
 function setCardQty(i, d){
-  const r = row(i); const q = Math.max(1, cardQty(r) + d); CQTY.set(r.pn, q);
+  const r = row(i); const q = Math.max(1, cardQty(r) + d), w = walkQty(r.pn);
+  if (w){ // وقت المشي: الكمية للقائمة، ولو القطعة مضافة من قبل تتعدل حصتها بس
+    const z = w.added === r.pn && BASKET.find(x => x.pn === r.pn); if (z){ z.qty = Math.max(1, z.qty + q - w.addq); w.addq = q; TOT = null; saveBasket(); }
+    w.q = q; const n = document.querySelector(`[data-cqn="${i}"]`); if (n) n.textContent = q; return;
+  }
+  CQTY.set(r.pn, q);
   const b = BASKET.find(x => x.pn === r.pn); if (b){ b.qty = q; TOT = null; saveBasket(); }
   const el = document.querySelector(`[data-cqn="${i}"]`); if (el) el.textContent = q;
 }
@@ -742,7 +798,7 @@ function toggleBasket(i){
   }
   TOT = null; saveBasket(); renderBasketBar();
 }
-function saveBasket(){ try { sessionStorage.setItem('basket', JSON.stringify(BASKET)); sessionStorage.setItem('basketTot', TOT == null ? '' : String(TOT)); sessionStorage.setItem('basketShip', SHIP == null ? '' : String(SHIP)); } catch(e){} }
+function saveBasket(){ try { sessionStorage.setItem('basket', JSON.stringify(BASKET)); sessionStorage.setItem('basketTot', TOT == null ? '' : String(TOT)); sessionStorage.setItem('basketShip', SHIP == null ? '' : String(SHIP)); } catch(e){} if (IMP) impSave(); }
 
 /* المجموع اللي تكتبه بيدك: الفرق يتوزع على القطع بالنسبة (مثل نظام المحل)، وهللات التقريب على أغلى قطعة كميتها ١ */
 const r2 = v => Math.round(v * 100) / 100;
@@ -991,7 +1047,7 @@ async function openCatalog(force){
   goSearch();
 }
 function goSearch(){
-  show('vSearch'); renderBasketBar();
+  show('vSearch'); renderBasketBar(); impRestore();
   $('menuBtn').classList.remove('hidden');
   $('mUpdate').classList.toggle('hidden', STAFF || !(DEMO || (USER && USER.admin)));
   setTimeout(() => $('q').focus(), 50);
@@ -1285,7 +1341,7 @@ async function shareQuote(){
 
 /* ---------- الأحداث ---------- */
 $('sForm').addEventListener('submit', e => { e.preventDefault(); doSearch($('q').value); $('q').blur(); });
-$('results').addEventListener('click', async e => {
+const cardClick = async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
   if (act === 'copy'){ if (await copyText(b.dataset.pn)) toast('تم نسخ الرقم'); }
@@ -1305,21 +1361,24 @@ $('results').addEventListener('click', async e => {
   else if (act === 'cqm' || act === 'cqp'){ setCardQty(+b.dataset.i, act === 'cqp' ? 1 : -1); }
   else if (act === 'go'){ $('q').value = b.dataset.pn; doSearch(b.dataset.pn); window.scrollTo({ top: 0 }); }
   else if (b.id === 'moreBtn'){ more(); }
-});
+};
+$('results').addEventListener('click', cardClick);
 $('results').addEventListener('click', e => { if (e.target.id === 'moreBtn') more(); });
-$('results').addEventListener('input', e => {
+const cardInput = e => {
   const i = e.target.dataset.din; if (i != null && e.target.value !== '') return setDisc(+i, +e.target.value);
   const j = e.target.dataset.pin; if (j != null && e.target.value !== '') return setPrice(+j, +e.target.value);
   const v = e.target.dataset.vin; if (v != null && e.target.value !== '') return setPriceInc(+v, e.target.value);
-});
-$('results').addEventListener('change', e => { const j = e.target.dataset.pin ?? e.target.dataset.vin; if (j != null){ const r = row(+j); if (belowFloor(r, discInfo(r).price)){ resetPrice(+j); toast(BELOW_MSG); } else refreshPrice(+j, true); } const i = e.target.dataset.din; if (i != null) refreshPrice(+i, true); });
+};
+$('results').addEventListener('input', cardInput);
+const cardChange = e => { const j = e.target.dataset.pin ?? e.target.dataset.vin; if (j != null){ const r = row(+j); if (belowFloor(r, discInfo(r).price)){ resetPrice(+j); toast(BELOW_MSG); } else refreshPrice(+j, true); } const i = e.target.dataset.din; if (i != null) refreshPrice(+i, true); };
+$('results').addEventListener('change', cardChange);
 
 $('menuBtn').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('hidden'); };
 document.addEventListener('click', () => $('menu').classList.add('hidden'));
 $('mSearch').onclick = () => goSearch();
 $('mUpdate').onclick = () => { show('vUpdate'); };
-$('mReload').onclick = async () => { await idbClear(); MV = null; MVMETA = null; try { await openCatalog(true); } catch(e){ banner('ما قدرت أحمّل: ' + esc(e.message)); goSearch(); } };
-$('mLogout').onclick = async () => { await idbClear(); BASKET = []; saveBasket(); if (!DEMO && auth) await FB.a.signOut(auth); location.reload(); };
+$('mReload').onclick = async () => { await idbDrop(['catalog', 'moves']); MV = null; MVMETA = null; try { await openCatalog(true); } catch(e){ banner('ما قدرت أحمّل: ' + esc(e.message)); goSearch(); } };
+$('mLogout').onclick = async () => { impReset(); await ICHAIN; await idbClear(); BASKET = []; saveBasket(); if (!DEMO && auth) await FB.a.signOut(auth); location.reload(); };
 $('uFiles').onchange = e => pickFiles(e.target.files);
 $('uRead').onclick = readFiles;
 $('uUpload').onclick = upload;
@@ -1360,10 +1419,15 @@ $('rItems').onclick = e => {
   if (om != null || op != null){ const k = +(om ?? op); setOrderDisc(k, Math.round(BASKET[k].odisc) + (op != null ? 1 : -1)); openSheet(); return; }
   if (qm != null || qp != null){ const b = BASKET[+(qm ?? qp)]; b.qty = Math.max(1, (b.qty || 1) + (qp != null ? 1 : -1)); CQTY.set(b.pn, b.qty); TOT = null; saveBasket(); openSheet(); if ($('q').value.trim()) doSearch($('q').value); return; }
   const k = e.target.dataset.rm; if (k == null) return; BASKET.splice(+k, 1); TOT = null; saveBasket(); renderBasketBar(); if (!BASKET.length){ $('rSheet').classList.add('hidden'); } else openSheet(); if ($('q').value.trim()) doSearch($('q').value); };
+const WA_MAX = 16000; // طول النص بعد الترميز في الرابط
 const needType = () => { if (BASKET.some(b => !b.avail && !b.order)){ toast('اختر نوع الطلب لكل طلبية أول'); return true; } return false; };
 $('rCopy').onclick = async () => { if (needType()) return; if (await copyText($('rText').value)) toast('تم النسخ — الصقه في محادثة الزبون'); };
-$('rWa').onclick = () => { if (needType()) return; const p = waPhone($('rPhone').value); if ($('rPhone').value.trim() && !p){ toast('رقم الجوال غير صحيح'); return; } window.open(`https://wa.me/${p}?text=${encodeURIComponent($('rText').value)}`, '_blank'); };
-$('rClear').onclick = () => { BASKET = []; TOT = null; SHIP = null; saveBasket(); renderBasketBar(); $('rSheet').classList.add('hidden'); if ($('q').value.trim()) doSearch($('q').value); };
+$('rWa').onclick = () => { if (needType()) return; const p = waPhone($('rPhone').value); if ($('rPhone').value.trim() && !p){ toast('رقم الجوال غير صحيح'); return; } const t = encodeURIComponent($('rText').value);
+  if (t.length > WA_MAX){ // الرابط ما يشيل رسالة طويلة (قائمة كبيرة): تننسخ وينفتح الواتساب، وتلصقها
+    const ok = copyText($('rText').value); window.open(p ? `https://wa.me/${p}` : 'https://wa.me/', '_blank'); ok.then(y => { banner(y ? '📋 الرسالة طويلة على رابط الواتساب، فنسختها لك. الصقها في محادثة الزبون.' : 'الرسالة طويلة على رابط الواتساب. اضغط «📋 نسخ» والصقها في محادثة الزبون.'); toast(y ? 'الرسالة طويلة، نسختها. الصقها في المحادثة' : 'الرسالة طويلة، انسخها والصقها'); }); return;
+  }
+  window.open(`https://wa.me/${p}?text=${t}`, '_blank'); };
+$('rClear').onclick = () => { if (IMP) impReset(); BASKET = []; TOT = null; SHIP = null; saveBasket(); renderBasketBar(); $('rSheet').classList.add('hidden'); if ($('q').value.trim()) doSearch($('q').value); };
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); $('lErr').textContent = ''; $('lBtn').disabled = true;
   try { await FB.a.signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPass').value); }
@@ -1403,6 +1467,694 @@ async function start(){
     }
   });
 }
+/* ---------- استيراد قائمة (المدير بس) ----------
+   النص في المربع = سطور، وكل سطر له معرّف خاص فيه (id) وعليه تنبيهه وصورته، فما يندمج سطرين ما انقروا لو طلع لهم نفس التخمين.
+   LINES: [{ id, t: نص السطر, fix: {t, items} للسطور اللي جت من ملف أو تأكدت منها, why: سبب التنبيه, crop: فيه صورة }]
+   IMP: القائمة وقت المشي (رقم ورا رقم). ينحفظ رقم القطعة مو ترتيبها في الكتالوج. */
+let LINES = [], NOTES = [], LEFT = [], IMP = null, LID = 1, IBUSY = false, ISAVE = null, ICHAIN = Promise.resolve(), IREADY = false, IWARN = false;
+const CROPS = new Map(); let CROPS_DIRTY = false;
+const HAD_SS = (() => { try { return sessionStorage.getItem('basket') != null; } catch(e){ return false; } })();
+
+/* قراءة النص (بدون lookbehind عشان سفاري القديم) */
+const IMP_MODEL = /(?:ربع|موديل|مودل|سلندر|سلندرات|شكل|رقم|مقاس|فئة|جيل|باب|لاندكروزر|كروزر|شاص|كامري|برادو|هايلكس|v|fj|lc)\s*$/i;
+const IMP_UNIT = '(?:حبات|حبايب|حبه|حبة|حبا|قطعه|قطعة|قطع(?!\\s*غيار)|اطقم|أطقم|طقم|علب|علبه|علبة|pcs|pc|pieces?|sets?|ea)(?![ء-يA-Za-z])';
+const IMP_WORDN = { 'ثنتين': 2, 'اثنين': 2, 'ثلاث': 3, 'اربع': 4, 'أربع': 4, 'خمس': 5, 'ست': 6, 'سبع': 7, 'ثمان': 8, 'ثماني': 8, 'تسع': 9, 'عشر': 10 };
+function impNorm(t){
+  return String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[‐‑‒–—―−﹣-]/g, '-')
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ');
+}
+const impDigits = s => (s.match(/\d/g) || []).length;
+// أرقام الجوال: 05xxxxxxxx و 9665xxxxxxxx+ و 009665… (مع مسافات أو بدونها)، وأي رقم دولي قدامه +
+function impNoPhones(s){
+  return s.replace(/(^|[^\dA-Za-z-])((?:\+|00)?966[ -]?0?5\d(?:[ -]?\d){7}|05\d(?:[ -]?\d){7}|\+\d(?:[ ]?\d){9,13})(?![\dA-Za-z]|-[\dA-Za-z])/g, (m, p, n) =>
+    /^05\d{3}-\d{5}$/.test(n) ? m : p + ' '.repeat(n.length)); // 05123-45678 بشرطة بعد الخامس = شكل رقم قطعة
+}
+function inCat(k){ if (!CAT) return -1; for (const c of k[0] === 'X' ? [k, k.slice(1)] : [k, 'X' + k]){ const i = lowerBound(c); if (CAT.keys[i] === c) return i; } return -1; }
+// يطلع كل أرقام القطع في السطر مع مكانها
+function findPns(s){
+  const out = []; const re = /X?\d{5}( ?- ?|[._ ]|)[0-9A-Z]{5}/gi; let m;
+  while ((m = re.exec(s))){
+    let st = m.index, en = st + m[0].length, sfx = ''; const prev = s.slice(0, st), pc = prev.slice(-1);
+    const x = s.slice(en).match(/^(-?)([0-9A-Z]{2})(?![0-9A-Z]|-[0-9A-Z])/i);
+    if (x && !(x[1] === '' && /^x\d$/i.test(x[2]))){ sfx = x[2]; en += x[0].length; }
+    const head = m[0].slice(0, m[0].length - 5), h5 = head.match(/X?\d{5}/i)[0], t5 = m[0].slice(-5), sep = m[1];
+    const nx = s.slice(en), qx = !sfx && /^x\d{1,3}(?![0-9A-Z])/i.test(nx);
+    const okPrev = !/[0-9A-Z+-]/i.test(pc) || (/x/i.test(pc) && /(^|[^0-9A-Z-])\d{1,3}x$/i.test(prev)) || (pc === '-' && /(^|[^0-9A-Z])(\d{1,3})?-+$/i.test(prev) && !/\d{4,}-+$/.test(prev));
+    const okNext = qx || !/^[0-9A-Z]|^-[0-9A-Z]/i.test(nx);
+    let soft = false, okTail = /\d/.test(t5); if (/[ ._]/.test(sep) && sep.indexOf('-') < 0) okTail = impDigits(t5) >= 3 || /^YZZ/i.test(t5);
+    const key = normKey(h5 + t5 + sfx);
+    if (okTail && sep === '' && sfx && /^\d{12}$/.test(key)) soft = inCat(key) < 0 && inCat(key.slice(0, 10)) < 0; // ١٢ رقم لازقة: يمكن رقم ثاني مو قطعة، ينقبل بتنبيه
+    if (!okPrev || !okNext || !okTail){ re.lastIndex = m.index + 1; continue; }
+    out.push({ s: st, e: en, pn: (h5 + '-' + t5 + (sfx ? '-' + sfx : '')).toUpperCase(), soft }); re.lastIndex = en;
+  }
+  // أشكال ثانية (مثل 9004A-91050K أو 81591-33420T-D): تنقبل لو الرقم موجود بالنظام بالضبط
+  const rt = /[0-9A-Z]+(?:-[0-9A-Z]+)*/gi;
+  while ((m = rt.exec(s))){
+    if (out.some(p => m.index < p.e && rt.lastIndex > p.s)) continue;
+    const k = normKey(m[0]); if (k.length < 8 || k.length > 16 || impDigits(k) < 5) continue;
+    const i = inCat(k); if (i >= 0) out.push({ s: m.index, e: rt.lastIndex, pn: row(i).pn });
+  }
+  return out.sort((a, b) => a.s - b.s);
+}
+const IMP_PRICE = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{2}(?!\d)/;
+// الكميات المكتوبة بوضوح (عدد 4، ×2، 4 حبات، حبتين…) والأرقام اللي لحالها
+function impQty(s){
+  const v = []; let odd = false; const put = n => { v.push(+n); return ' \u0001 '; };
+  let t = s;
+  t = t.replace(/(^|[^ء-ي])(حبتين|حبتان|قطعتين|طقمين|علبتين)(?![ء-ي])/g, (m, a) => a + put(2));
+  t = t.replace(/(^|[^ء-ي])(ثنتين|اثنين|ثلاث|اربع|أربع|خمس|ست|سبع|ثماني?|تسع|عشر)[ةه]?\s+(?:حبات|حبه|حبة|قطع|اطقم|أطقم|علب)(?![ء-ي])/g, (m, a, w) => a + put(IMP_WORDN[w]));
+  t = t.replace(/(^|[^ء-ي])(زوج|جوز|درزن|درزنين|كرتون)(?![ء-ي])/g, (m, a) => { odd = true; return a + ' '; });
+  t = t.replace(new RegExp('(?:العدد|عدد|الكمي[ةه]|كمي[ةه]|quantity|q\'?ty)(?:\\s+(?:القطع|الحبات|المطلوبة|المطلوب))?\\s*[:=.\\-]?\\s*[×✕*xX]?\\s*(\\d+(?:\\.\\d+)?)(?:\\s*' + IMP_UNIT + ')?', 'gi'), (m, n) => put(n));
+  t = t.replace(/(^|[^A-Za-z0-9])([×✕*]|x)\s*(\d+(?:\.\d+)?)(?![\dA-Za-z\-\/])/gi, (m, a, x, n) => { if (/\d\s*$/.test(a) || /\d\s*$/.test(a.trim())) odd = true; return a + put(n); });
+  t = t.replace(/(^|[^\d.\-\/A-Za-z])(\d{1,4})\s*([×✕*]|x(?![A-Za-z0-9]))(?!\s*\d)/gi, (m, a, n) => a + put(n));
+  t = t.replace(new RegExp('(^|[^\\d.\\-\\/A-Za-z])(\\d{1,4})\\s*' + IMP_UNIT, 'gi'), (m, a, n) => a + put(n));
+  const bare = []; const rb = /(^|[^\d.,\-\/A-Za-z:%\u0001])(\d{1,3})(?![\dA-Za-z%:\/]|[.,\-]\d)/g; let m;
+  while ((m = rb.exec(t))) bare.push({ n: +m[2], raw: m[2], at: m.index + m[1].length, end: m.index + m[0].length });
+  return { v: [...new Set(v)], many: v, odd, bare, t };
+}
+function impName(s){
+  let t = s.replace(/\u0001/g, ' ').replace(IMP_PRICE, ' ').replace(/[×✕*:|=\t،,;«»"()\[\]]/g, ' ');
+  t = t.replace(/(^|\s)(?:رقم|الرقم|القطعة|قطعة|عدد|الكمية|كمية|ريال|sar|no|pn|p\/n)(?=\s|$)/gi, ' ').replace(/(^|\s)(?:و|او|أو|\/|-|\.|\+|&)+(?=\s|$)/g, ' ');
+  t = t.replace(/(^|\s)(?:السلام عليكم|ابي|أبي|ابغى|أبغى|ابغا|احتاج|لو سمحت|لو سمحتوا|تكفى|الله يعافيك|سعر|بكم|كم|من)(?=\s|$)/g, ' ').replace(/(^|\s)(?:لو سمحت|من)(?=\s|$)/g, ' ');
+  t = t.replace(/^[\s\-\/.0_]+|[\s\-\/._]+$/g, '').replace(/\s+/g, ' ').trim();
+  return /[ء-ي]{2}/.test(t) || /[A-Za-z]{3}/.test(t) ? t : '';
+}
+const okQ = n => Number.isInteger(n) && n >= 1 && n <= 200;
+/* سطر واحد ← { items: [{pn, qty, name, why, idx}], left: باقي فيه أرقام ما انعرفت, q: كمية لحالها } */
+function parseLine(line){
+  const raw = impNorm(line), s = impNoPhones(raw), P = findPns(s), out = [];
+  const rest = (() => { let r = s; for (const p of [...P].reverse()) r = r.slice(0, p.s) + ' ' + r.slice(p.e); return r; })();
+  // أي ٧ أرقام أو أكثر ما طلعت كرقم قطعة تنذكر (بعد شيل الأسعار والتواريخ والوقت والرقم الضريبي)
+  const lone = rest.replace(/(^|\D)3\d{13}3(?!\d)/g, '$1 ').replace(/(?:\d{4}[\/-]\d{1,2}[\/-]\d{1,2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{4}|(?:19|20)\d\d *[\/-] *(?:19|20)\d\d)(?!\d)/g, ' ').replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ').replace(new RegExp(IMP_PRICE.source, 'g'), ' ');
+  const left = P.length ? (lone.match(/[0-9A-Z]+(?:[-\/. ]?[0-9A-Z]+)*/gi) || []).some(w => w.split(' ').some(z => impDigits(z) >= 7) || /^\D*\d{4,5} \d{3,5}\D*$/.test(w)) : impDigits(lone) >= 7;
+  if (!P.length){ const q = impQty(s); return { items: [], left, q: q.v.length || q.odd ? q : null, pure: !impName(q.t) }; }
+  const seg = i => s.slice(i ? P[i - 1].e : 0, i < P.length ? P[i].s : s.length); // seg(i) = الكلام قبل الرقم i
+  const pre0 = impQty(seg(0)), prefix = P.length > 1 && pre0.v.length > 0;
+  P.forEach((p, i) => {
+    const it = { pn: p.pn, qty: 1, name: '', why: '', idx: null }; out.push(it); if (p.soft) it.why = 'رقم 12 خانة بدون شرطات، تأكد إنه رقم قطعة';
+    const before = i === 0 ? seg(0) : '', after = seg(i + 1), last = i === P.length - 1;
+    const canon = last && P.length === 1 && after.match(/^(.*?)\s*×\s*(\d{1,3})\s*$/); // شكل المربع نفسه: رقم اسم × كمية
+    if (canon && !/[×✕*]|عدد|كمي[ةه]/.test(canon[1]) && okQ(+canon[2]) && !impQty(before).v.length){ it.qty = +canon[2]; it.name = impName(canon[1]) || impName(before); return; }
+    let mine, extra = null;
+    if (prefix){ mine = impQty(seg(i)); if (last) extra = impQty(after); it.name = impName(mine.t) || (last ? impName(extra.t) : ''); if (i && !mine.v.length) mine.odd = true; }
+    else { mine = impQty(after); if (i === 0) extra = pre0; it.name = impName(mine.t) || (extra ? impName(extra.t) : ''); }
+    const v = [...new Set([...mine.v, ...(extra ? extra.v : [])])], many = mine.many.length + (extra ? extra.many.length : 0);
+    if (v.length){
+      it.qty = okQ(v[0]) ? v[0] : 1;
+      if (!okQ(v[0])) it.why = `الكمية المكتوبة ${v[0]} غريبة، تأكد منها`;
+      else if (v.length > 1 || (many > 1 && P.length > 1)) it.why = `فيه أكثر من كمية في السطر (${v.join('، ')})`;
+    } else if (mine.odd || (extra && extra.odd)) it.why = 'الكمية مو واضحة في السطر، حطيتها 1';
+    else if (!prefix){
+      const head = mine.t.split(IMP_PRICE)[0], priced = head !== mine.t, B = mine.bare.filter(b => b.end <= head.length);
+      const good = b => b && b.n >= 1 && b.n <= 10 && b.raw[0] !== '0' && !IMP_MODEL.test(head.slice(0, b.at));
+      const L = B[B.length - 1], F = B[0];
+      const atEnd = L && !/[^\s.،,|)\]]/.test(head.slice(L.end)), atStart = F && !/[^\s\-:|.،,(\[]/.test(head.slice(0, F.at));
+      if (!B.length){ /* ما فيه رقم = حبة */ }
+      else if (atEnd && good(L) && (B.length === 1 || priced || !atStart)) { it.qty = L.n; it.name = impName(head.slice(0, L.at) + ' ' + mine.t.slice(head.length)) || (extra ? impName(extra.t) : ''); }
+      else if (B.length === 1 && atStart && good(F)){ it.qty = F.n; it.name = impName(mine.t.slice(F.end)) || (extra ? impName(extra.t) : ''); }
+      else if (B.length === 1 && atStart && atEnd && okQ(L.n) && L.raw[0] !== '0' && L.n <= 30) it.qty = L.n;
+      else it.why = `فيه رقم ${B.map(b => b.raw).join(' و ')} ما عرفت هو كمية أو موديل، حطيتها 1`;
+      const pb = extra && extra.bare;
+      if (i === 0 && pb && pb.length){
+        const only = seg(0).match(/^\s*(\d{1,3})\s*([-.)ـ:\]]?)\s*$/);
+        if (only && only[2]) it.idx = null; // 1- أو 1) ترقيم
+        else if (only) it.idx = +only[1]; // يمكن ترقيم ويمكن كمية: نقرر من باقي السطور
+        else if (!it.why && pb.some(b => !IMP_MODEL.test(seg(0).slice(0, b.at)) || true)) it.why = `فيه رقم ${pb.map(b => b.raw).join(' و ')} قبل رقم القطعة، تأكد من الكمية`;
+      }
+    }
+  });
+  return { items: out, left, q: null };
+}
+/* كل السطور ← { items, left }. كل عنصر: { lid, k, pn, qty, name, why } */
+function parseAll(lines){
+  const items = [], left = [], res = lines.map(l => l.fix && l.fix.t === l.t ? { items: l.fix.items.map(x => ({ ...x, why: '' })), fixed: true } : l.t.trim() ? parseLine(l.t) : { items: [] });
+  // الأرقام قبل رقم القطعة: لو تزيد واحد واحد فهي ترقيم، غير كذا تنبيه
+  let prev = null; const ix = []; res.forEach(r => { const x = r.items[0]; if (x && x.idx != null) ix.push(x); });
+  ix.forEach((x, i) => { const nx = ix[i + 1]; const seq = (prev != null && x.idx === prev + 1) || (nx && nx.idx === x.idx + 1) || (ix.length === 1 && x.idx === 1); if (!seq && !x.why) x.why = `الرقم ${x.idx} قبل رقم القطعة: كمية أو ترقيم؟ حطيتها ${x.qty}`; prev = x.idx; });
+  // كمية في سطر لحالها: ما نسكت عنها
+  res.forEach((r, i) => { if (!r.q) return; const say = (x, w) => { if (x && !x.why){ if (r.pure && r.q.v.length === 1 && okQ(r.q.v[0]) && x.qty === 1) x.qty = r.q.v[0]; x.why = w; return true; } };
+    const up = res.slice(0, i).reverse().find(z => z.items.length), dn = res.slice(i + 1).find(z => z.items.length);
+    const t = lines[i].t.trim().slice(0, 40), w = `فيه كمية في سطر لحالها «${t}»، تأكد هي لأي قطعة`;
+    if (up && !up.fixed) say(up.items[up.items.length - 1], w); else if (dn && !dn.fixed) say(dn.items[0], w); });
+  res.forEach((r, i) => { const l = lines[i];
+    r.items.forEach((x, k) => items.push({ lid: l.id, k, pn: x.pn, qty: x.qty, name: x.name || '', why: l.why || x.why || '' }));
+    if (l.why && !r.items.length && l.t.trim()) items.push({ lid: l.id, k: 0, pn: '', qty: l.q || 1, name: '', why: l.why, raw: l.t });
+    else if (r.left && l.t.trim()) left.push(l.t.trim()); });
+  return { items, left: [...new Set(left)] };
+}
+// اللي تأكدنا منها والمكرر تنجمع كميته. اللي عليها تنبيه تبقى كل وحدة لحالها
+function mergeItems(items){
+  const out = [], at = new Map(), dup = new Set();
+  for (const x of items){
+    const k = normKey(x.pn), c = CROPS.has(x.lid) ? [x.lid] : [];
+    if (!x.why && k && at.has(k)){ const y = at.get(k); y.qty += x.qty; if (!y.name) y.name = x.name; y.crops.push(...c); dup.add(y.pn); continue; }
+    const y = { ...x, crops: c }; out.push(y); if (!x.why && k) at.set(k, y);
+  }
+  return { list: out, dup: [...dup] };
+}
+const parseList = text => mergeItems(parseAll(String(text).split(/\r?\n/).map((t, i) => ({ id: -1 - i, t })))).list;
+const lineText = x => `${x.pn}${x.name ? ' ' + x.name : ''} × ${x.qty}`;
+const cleanNm = s => String(s || '').replace(/[×✕*\s]+/g, ' ').trim();
+function mkLine(x){ const it = { pn: x.pn || '', qty: x.qty || 1, name: cleanNm(x.name) }, l = { id: LID++, t: it.pn ? lineText(it) : `${x.raw || '؟'} × ${it.qty}`, why: x.why || '', q: it.qty }; if (it.pn) l.fix = { t: l.t, items: [it] }; if (x.crop){ CROPS.set(l.id, x.crop); CROPS_DIRTY = true; } return l; }
+// لما تعدّل في المربع: كل سطر يبقى معه تنبيهه وصورته
+function syncLines(text){
+  const T = text.split(/\r?\n/), O = LINES; let a = 0, b = 0;
+  while (a < T.length && a < O.length && T[a] === O[a].t) a++;
+  while (b < T.length - a && b < O.length - a && T[T.length - 1 - b] === O[O.length - 1 - b].t) b++;
+  const mo = O.slice(a, O.length - b), mt = T.slice(a, T.length - b), used = new Set(), mid = mt.map(t => { const j = mo.findIndex((o, j) => !used.has(j) && o.t === t); if (j >= 0){ used.add(j); return mo[j]; } return t; });
+  const free = mo.filter((_, j) => !used.has(j)); let pend = mid.filter(x => typeof x === 'string').length;
+  const out = mid.map(x => { if (typeof x !== 'string') return x; pend--; let o = free.shift();
+    if (!pend && free.length && !(o && o.why)){ const w = free.find(z => z.why); if (w) o = w; } // سطرين اندمجوا: التنبيه ما يضيع
+    return o ? { ...o, t: x } : { id: LID++, t: x }; });
+  LINES = [...O.slice(0, a), ...out, ...O.slice(O.length - b)];
+}
+function linesToBox(){ $('iText').value = LINES.map(l => l.t).join('\n'); }
+
+/* ---------- قراءة الملفات ---------- */
+const libUrl = p => new URL('lib/' + p, document.baseURI).href;
+async function openPdf(file){
+  const lib = await import(libUrl('pdf.min.mjs')); lib.GlobalWorkerOptions.workerSrc = libUrl('pdf.worker.min.mjs');
+  return lib.getDocument({ data: await file.arrayBuffer() }).promise;
+}
+const Q_HEAD = /كمي|عدد|qty|quantity/i;
+async function pdfRead(file, prog){
+  const doc = await openPdf(file), out = [], left = []; let plain = [], hx = null, blank = 0;
+  const flush = () => { if (!plain.length) return; const r = parseAll(plain); out.push(...r.items); left.push(...r.left); plain = []; };
+  for (let n = 1; n <= doc.numPages; n++){
+    const pg = await doc.getPage(n), items = (await pg.getTextContent()).items.filter(x => x.str.trim());
+    if (items.length < 4 && !items.some(x => findPns(impNorm(x.str)).length)){ // صفحة ممسوحة (صورة): نقراها كصورة
+      flush(); const v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: Math.min(4, 2400 / Math.max(v0.width, v0.height)) }), c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+      const r = await imageRead(c, x => prog && prog((n - 1 + x) / doc.numPages)); out.push(...r.items); left.push(...r.left); if (!r.items.length) blank++; continue;
+    }
+    const rows = [];
+    for (const it of items){ const y = it.transform[5]; let r = rows.find(r => Math.abs(r.y - y) < 4); if (!r) rows.push(r = { y, a: [] }); r.a.push(it); }
+    rows.sort((a, b) => b.y - a.y);
+    for (const r of rows){
+      r.a.sort((a, b) => a.transform[4] - b.transform[4]); const cx = x => x.transform[4] + (x.width || 0) / 2;
+      const text = r.a.map(x => x.str).join(' '), pns = findPns(impNoPhones(impNorm(text)));
+      if (!pns.length){ const h = r.a.filter(x => /^\s*(?:qty|quantity|الكمي[ةه]|العدد|عدد|الكمية المطلوبة)\s*$/i.test(x.str)); if (h.length === 1){ hx = cx(h[0]); } }
+      // عمود الكمية معروف من العنوان: ناخذ الرقم اللي تحته بالضبط
+      if (hx != null && pns.length === 1){
+        const w = r.a.filter(x => /^\s*\d{1,4}(\.0+)?\s*$/.test(impNorm(x.str)) && Math.abs(cx(x) - hx) < 22);
+        if (w.length === 1 && okQ(+impNorm(w[0].str))){ flush(); const nm = impName(r.a.filter(x => /[ء-ي]{2}|[A-Za-z]{3}/.test(x.str) && !findPns(impNorm(x.str)).length).map(x => x.str).join(' ')); out.push({ pn: pns[0].pn, qty: +impNorm(w[0].str), name: nm, why: '' }); continue; }
+      }
+      plain.push({ id: 0, t: text });
+    }
+    flush();
+    prog && prog(n / doc.numPages);
+  }
+  flush();
+  return { items: out, left: [...new Set(left)], notes: blank ? [`فيه ${blank} صفحة ما طلع منها أرقام، شيّك عليها`] : [] };
+}
+/* إكسل: قارئ صغير بدون مكتبة (xlsx = ملفات XML مضغوطة) */
+async function unzip(buf, want){
+  const v = new DataView(buf), u = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22;
+  if (u[0] === 0xD0 && u[1] === 0xCF) throw new Error('ملف إكسل قديم (xls) أو عليه كلمة مرور. افتحه في الإكسل واحفظه بصيغة xlsx، أو صوّره');
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('الملف مو إكسل حديث (xlsx)');
+  let o = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), td = new TextDecoder();
+  for (let i = 0; i < n; i++){
+    const m = v.getUint16(o + 10, true), cs = v.getUint32(o + 20, true), nl = v.getUint16(o + 28, true), xl = v.getUint16(o + 30, true), cl = v.getUint16(o + 32, true), lo = v.getUint32(o + 42, true), name = td.decode(u.subarray(o + 46, o + 46 + nl));
+    if (want.test(name)){ const st = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), rw = u.subarray(st, st + cs);
+      out[name] = m ? await new Response(new Blob([rw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : td.decode(rw); }
+    o += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function xlsxSheets(file){
+  const z = await unzip(await file.arrayBuffer(), /^xl\/(sharedStrings\.xml|worksheets\/[^/]+\.xml)$/), X = t => new DOMParser().parseFromString(t, 'application/xml');
+  const txt = el => [...el.getElementsByTagNameNS('*', 't')].filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const ss = z['xl/sharedStrings.xml'] ? [...X(z['xl/sharedStrings.xml']).getElementsByTagNameNS('*', 'si')].map(txt) : [];
+  return Object.keys(z).filter(k => k.includes('worksheets/')).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [...X(z[k]).getElementsByTagNameNS('*', 'row')].map(r => { const a = [];
+    [...r.getElementsByTagNameNS('*', 'c')].forEach((c, j) => { const ref = (c.getAttribute('r') || '').replace(/\d/g, ''); let col = j; if (ref){ col = 0; for (const ch of ref) col = col * 26 + ch.charCodeAt(0) - 64; col--; }
+      const vv = [...c.childNodes].find(x => x.localName === 'v'), t = c.getAttribute('t'); let s = t === 's' ? (vv ? ss[+vv.textContent] : '') : t === 'inlineStr' ? txt(c) : vv ? vv.textContent : '';
+      if (t !== 's' && t !== 'inlineStr' && t !== 'str' && /e[+-]?\d+$/i.test(s) && Number.isFinite(+s)) s = String(+s); a[col] = s; });
+    return Array.from(a, x => (x ?? '').toString().trim()); }));
+}
+async function csvText(file){
+  const u = new Uint8Array(await file.arrayBuffer());
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch(e){ return new TextDecoder('windows-1256').decode(u); }
+}
+function csvRows(t){
+  t = t.replace(/^\ufeff/, ''); const h = t.split('\n').slice(0, 5).join('\n'), sep = [';', '\t', ','].sort((a, b) => h.split(b).length - h.split(a).length)[0];
+  const rows = []; let r = [], c = '', q = false; const cell = () => { r.push(c.trim()); c = ''; }, end = () => { cell(); if (r.some(Boolean)) rows.push(r); r = []; };
+  for (let i = 0; i < t.length; i++){ const ch = t[i]; if (q){ if (ch === '"'){ if (t[i + 1] === '"'){ c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"' && !c.trim()) { q = true; c = ''; } else if (ch === sep) cell(); else if (ch === '\n') end(); else if (ch !== '\r') c += ch; }
+  end(); return rows;
+}
+// خانة فيها رقم قطعة بس ← { pn, why }
+function cellPn(c){
+  const t = impNorm(c).trim(); if (!t) return null;
+  const z = t.replace(/\s+/g, '').replace(/\.0+$/, '');
+  if (/^\d{9}$/.test(z) && z[0] !== '5'){ const pn = '0' + z.slice(0, 4) + '-' + z.slice(4); return { pn, why: inCat(normKey(pn)) >= 0 ? '' : 'الإكسل شال الصفر الأول من الرقم، رجّعته. تأكد منه' }; } // إكسل يشيل الصفر الأول
+  for (const s of [t, z]){ const n = impNoPhones(s), p = findPns(n); if (p.length === 1 && !(n.slice(0, p[0].s) + n.slice(p[0].e)).trim()) return { pn: p[0].pn, why: '' }; }
+  return null;
+}
+function tableRead(rows, label){
+  const notes = [], items = [], left = [], P = rows.map(r => r.map(c => c ? cellPn(c) : null)), cnt = {};
+  P.forEach(r => r.forEach((x, j) => { if (x) cnt[j] = (cnt[j] || 0) + 1; }));
+  const pc = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  if (isNaN(pc)){ const r = parseAll(rows.map(r => ({ id: 0, t: r.filter(Boolean).join(' ') }))); return { items: r.items, left: r.left, notes }; }
+  const first = P.findIndex(r => r[pc]), data = rows.filter((r, i) => P[i][pc]), w = Math.max(...rows.map(r => r.length));
+  const heads = []; for (let i = 0; i < first; i++) rows[i].forEach((c, j) => { if (j !== pc && c && c.length < 40 && Q_HEAD.test(c) && !heads.includes(j)) heads.push(j); });
+  const isN = x => /^\d{1,4}(\.0+)?$/.test(impNorm(x || '').trim()), numCol = j => data.filter(r => isN(r[j])).length;
+  let qc = -1;
+  if (heads.length){ const pref = heads.filter(j => rows.slice(0, first).some(r => /مطلوب|طلب|order|req/i.test(r[j] || ''))); const H = pref.length ? pref : heads.filter(numCol).length ? heads.filter(numCol) : heads; qc = H[0]; if (H.length > 1) notes.push(`${label}: فيه أكثر من عمود كمية، أخذت «${(rows.slice(0, first).map(r => r[qc]).find(c => c && Q_HEAD.test(c)) || '').slice(0, 25)}». قارن الكميات`); }
+  else {
+    const C = []; for (let j = 0; j < w; j++){ if (j === pc) continue; const a = data.map(r => impNorm(r[j] || '').trim()); if (!a.every(x => x === '' || isN(x)) || !a.some(Boolean)) continue; const v = a.filter(Boolean).map(Number); if (v.length > 2 && v.every((x, i) => !i || x > v[i - 1])) continue; C.push(j); }
+    if (C.length){ qc = C[0]; notes.push(`${label}: ما لقيت عنوان «الكمية»، أخذتها من العمود رقم ${qc + 1}. قارن كم وحدة`); }
+    else notes.push(`${label}: ما لقيت عمود الكمية. اللي ما كميته مكتوبة حطيتها 1`);
+  }
+  rows.forEach((r, i) => {
+    const hit = P[i].map((x, j) => x ? j : -1).filter(j => j >= 0), rest = r.filter((c, j) => c && !P[i][j]);
+    if (!hit.length){ const t = r.filter(Boolean).join(' '), p = t ? parseLine(t) : { items: [] };
+      for (const x of p.items) items.push({ ...x, why: x.why || (qc >= 0 && isN(r[qc]) && +impNorm(r[qc]) !== x.qty ? 'الكمية مو واضحة، تأكد منها' : '') }); if (!p.items.length && p.left) left.push(t); return; }
+    const name = r.find((c, j) => !hit.includes(j) && j !== qc && /[ء-ي]{2}/.test(c || '')) || r.find((c, j) => !hit.includes(j) && j !== qc && /[A-Za-z]{3}/.test(c || '')) || '';
+    let qty = 1, why = '';
+    if (qc >= 0){ const c = impNorm(r[qc] || '').trim(); if (isN(c) && okQ(+c)) qty = +c; else { const q = impQty(c), b = q.v.length ? q.v : q.bare.map(z => z.n); if (b.length === 1 && okQ(b[0]) && !q.odd) qty = b[0]; else why = c ? `الكمية «${c.slice(0, 20)}» مو واضحة، حطيتها 1` : 'خانة الكمية فاضية، حطيتها 1'; } }
+    for (const j of hit) items.push({ pn: P[i][j].pn, qty, name: impNorm(name).replace(/\s+/g, ' '), why: P[i][j].why || why || (hit.length > 1 ? 'فيه أكثر من رقم في نفس السطر، تأكد من الكمية' : '') });
+    if (rest.some(c => parseLine(c).left || (findPns(impNoPhones(impNorm(c))).length))) left.push(r.filter(Boolean).join(' '));
+  });
+  return { items, left: [...new Set(left)], notes };
+}
+
+/* ---------- الصور: قراءة على الجهاز نفسه، والصورة ما تطلع منه ---------- */
+let OCR = null;
+const addScript = src => new Promise((r, j) => { const e = document.createElement('script'); e.src = src; e.onload = r; e.onerror = () => j(new Error('ما قدرت أحمّل قارئ الصور، تأكد من النت')); document.head.append(e); });
+// تنظيف الصورة قبل القراءة: تبييض الخلفية والظل، وشيل خطوط الجدول (أي شكل متصل طويل)
+function cleanImage(bmp, target, rot){
+  const sw = rot % 180 ? bmp.height : bmp.width, sh = rot % 180 ? bmp.width : bmp.height, sc = Math.min(3, target / Math.max(sw, sh)), w = Math.round(sw * sc), h = Math.round(sh * sc);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.save(); x.translate(w / 2, h / 2); x.rotate((rot || 0) * Math.PI / 180); const dw = bmp.width * sc, dh = bmp.height * sc; x.drawImage(bmp, -dw / 2, -dh / 2, dw, dh); x.restore();
+  const im = x.getImageData(0, 0, w, h), d = im.data, n = w * h, g = new Uint8Array(n);
+  for (let i = 0; i < n; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  const hist = new Uint32Array(256); for (let i = 0; i < n; i += 7) hist[g[i]]++; let md = 0, acc = 0; while (md < 255 && (acc += hist[md]) < n / 14) md++;
+  if (md < 100){ for (let i = 0; i < n; i++){ g[i] = 255 - g[i]; d[i * 4] = 255 - d[i * 4]; d[i * 4 + 1] = 255 - d[i * 4 + 1]; d[i * 4 + 2] = 255 - d[i * 4 + 2]; } x.putImageData(im, 0, 0); } // لقطة واتساب بالوضع الداكن
+  const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, 0, 0); // الأصلية: للقراءة الثانية وللصورة اللي تشوفها
+  const W1 = w + 1, I = new Uint32Array(W1 * (h + 1));
+  for (let y = 0; y < h; y++){ let s = 0; for (let k = 0; k < w; k++){ s += g[y * w + k]; I[(y + 1) * W1 + k + 1] = I[y * W1 + k + 1] + s; } }
+  const R = Math.round(Math.max(w, h) / 90), bin = new Uint8Array(n);
+  for (let y = 0; y < h; y++){ const y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1);
+    for (let k = 0; k < w; k++){ const x0 = Math.max(0, k - R), x1 = Math.min(w, k + R + 1);
+      const m = (I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+      if (g[y * w + k] < m * 0.80) bin[y * w + k] = 1; } }
+  const seen = new Uint8Array(n), st = new Int32Array(n), comp = []; let b = 0;
+  for (let i = 0; i < n; i++){ if (!bin[i] || seen[i]) continue;
+    const b0 = b; let a = b, x0 = w, x1 = 0, y0 = h, y1 = 0; st[b++] = i; seen[i] = 1;
+    while (a < b){ const p = st[a++], px = p % w, py = (p / w) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const qx = px + dx, qy = py + dy; if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue; const q = qy * w + qx; if (bin[q] && !seen[q]){ seen[q] = 1; st[b++] = q; } } }
+    comp.push([b0, b, x1 - x0, y1 - y0]); }
+  // حد الخط يتبع حجم الكتابة: في الصورة المقصوصة الأرقام كبيرة على طولها وما هي خطوط جدول
+  const hs = comp.filter(k => k[1] - k[0] >= 20 && k[3] >= 8 && k[2] < k[3] * 4 && k[3] < k[2] * 8).map(k => k[3]).sort((a, z) => a - z), gh = hs.length ? hs[Math.floor(hs.length * 0.6)] : 0;
+  const maxH = Math.max(h * 0.035, Math.min(h * 0.6, gh * 2)), maxW = Math.max(w * 0.09, Math.min(w * 0.3, gh * 4));
+  for (const [b0, b1, cw, ch] of comp) if (cw > maxW || ch > maxH || b1 - b0 < 4) for (let j = b0; j < b1; j++) bin[st[j]] = 0;
+  // النص يبقى بتدرّجه الأصلي حول الحبر، والباقي أبيض
+  for (let i = 0; i < n; i++){ let on = 0; const px = i % w, py = (i / w) | 0; if (bin[i]) on = 1; else { if (px && bin[i - 1]) on = 1; else if (px < w - 1 && bin[i + 1]) on = 1; else if (py && bin[i - w]) on = 1; else if (py < h - 1 && bin[i + w]) on = 1; }
+    const v = bin[i] ? Math.min(g[i], 70) : on ? Math.max(g[i], 150) : 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0); return { c, o };
+}
+const OPN = /(^|[^0-9A-Z])(X?[0-9OIL]{5}) ?[-–—~._]? ?([0-9A-Z]{5})(?:[-–—~.]([0-9A-Z]{2}))?(?![0-9A-Z])/;
+const fixPn = m => { const h = m[2].replace(/O/g, '0').replace(/[IL]/g, '1'), t = m[3].replace(/O/g, '0').replace(/I/g, '1'); return h + '-' + t + (m[4] ? '-' + m[4].replace(/O/g, '0') : ''); };
+const ocrPn = t => { const m = t.toUpperCase().match(OPN); if (!m) return null; const pn = fixPn(m); return impDigits(m[2] + m[3]) >= 5 && impDigits(m[3]) >= 1 && !/^05\d{8}$/.test(m[2] + m[3]) ? pn : null; };
+async function ocrOpen(){
+  if (OCR) return OCR;
+  if (!window.Tesseract) await addScript(libUrl('ocr/tesseract.min.js'));
+  const base = libUrl('ocr'); OCR = await Tesseract.createWorker('eng', 1, { workerPath: base + '/worker.min.js', corePath: base, langPath: base }); return OCR;
+}
+async function ocrClose(){ const o = OCR; OCR = null; if (o) try { await o.terminate(); } catch(e){} }
+const midOf = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+async function imageRead(src, prog){
+  let bmp; try { bmp = src instanceof HTMLCanvasElement ? src : await createImageBitmap(src); } catch(e){ throw new Error('ما قدرت أفتح الصورة (جرّب JPG أو صوّر الشاشة)'); }
+  const O = await ocrOpen(), P = f => prog && prog(f), mode = (m, wl) => O.setParameters({ tessedit_pageseg_mode: m, tessedit_char_whitelist: wl || '' });
+  let c, o, L = [], hits = [], best = null;
+  for (const rot of [0, 90, 270, 180]){ // لو الصورة مقلوبة نجرّب نلفها
+    ({ c, o } = cleanImage(bmp, 3000, rot)); await mode('6'); P(0.04 + rot / 2000);
+    const r = await O.recognize(c, {}, { blocks: true }); L = []; hits = [];
+    for (const B of r.data.blocks || []) for (const G of B.paragraphs) for (const l of G.lines) if (l.words.length) L.push(l);
+    for (const l of L){ const ws = l.words; for (let a = 0; a < ws.length; a++) for (let b = a; b < Math.min(ws.length, a + 3); b++){
+      const t = ws.slice(a, b + 1).map(w => w.text).join(' '); if (impDigits(t) > 15) break; const pn = ocrPn(t); if (!pn) continue;
+      // «10 67434-90300»: رقم السطر مو من رقم القطعة
+      let a2 = a; while (a2 < b && ocrPn(ws.slice(a2 + 1, b + 1).map(w => w.text).join(' ')) === pn) a2++;
+      hits.push({ l, a: a2, b, pn, cf: Math.min(...ws.slice(a2, b + 1).map(w => w.confidence)) }); a = b; break; } }
+    const sure = hits.filter(h => h.cf >= 65).length, sc = hits.length + sure * 2; if (!best || sc > best.sc) best = { c, o, L, hits, sc };
+    if (hits.length >= 3 ? sure * 2 >= hits.length : sure && sure === hits.length) break;
+  }
+  ({ c, o, L, hits } = best);
+  if (bmp.close) bmp.close();
+  const bb = W => ({ x0: Math.min(...W.map(w => w.bbox.x0)), x1: Math.max(...W.map(w => w.bbox.x1)), y0: Math.min(...W.map(w => w.bbox.y0)), y1: Math.max(...W.map(w => w.bbox.y1)) });
+  let recs = hits.map(h => ({ ...bb(h.l.words.slice(h.a, h.b + 1)), pn: h.pn, line: h.l }));
+  if (!recs.length) return { items: [], left: [], notes: [] };
+  const mh = midOf(recs.map(r => r.y1 - r.y0)), cw = midOf(recs.map(r => r.x1 - r.x0)), cut = (from, x0, y0, w, h, k) => { const q = document.createElement('canvas'); q.width = Math.max(1, Math.round(w * k)); q.height = Math.max(1, Math.round(h * k)); const cx = q.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, q.width, q.height); cx.imageSmoothingQuality = 'high'; cx.drawImage(from, x0, y0, w, h, 0, 0, q.width, q.height); return q; };
+  const mid = r => (r.y0 + r.y1) / 2, ccx = r => (r.x0 + r.x1) / 2, used = new Set(hits.flatMap(h => h.l.words.slice(h.a, h.b + 1)));
+  // أعمدة الأرقام (ممكن القائمة عمودين جنب بعض)
+  recs.sort((a, b) => a.x1 - b.x1); const cols = []; recs.forEach(r => { const k = cols[cols.length - 1]; if (k && r.x1 - k[k.length - 1].x1 < cw * 0.6) k.push(r); else cols.push([r]); });
+  const D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ink = (x, y) => D[(y * c.width + x) * 4] < 120;
+  const stray = [], wordsAt = (y0, y1) => L.flatMap(l => l.words).filter(w => { const m = (w.bbox.y0 + w.bbox.y1) / 2; return m > y0 && m < y1; });
+  // شيل التواريخ والوقت والجوال والرقم الضريبي قبل ما نقول إنه رقم قطعة ضايع
+  const real = t => impDigits(impNoPhones(impNorm(t)).replace(/\d{4}[\/-]\d{1,2}[\/-]\d{1,2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{4}|\d{1,2}:\d{2}(:\d{2})?|\d{13,}|\d[\d,]*[.,]\d{2}(?!\d)/g, ' ').split(/\s+/).sort((a, b) => impDigits(b) - impDigits(a)).slice(0, 2).join(''));
+  await mode('7');
+  // نعد السطور من الحبر نفسه في عمود الأرقام: أي سطر ما طلع له رقم ينعرض للمراجعة، عشان ما يضيع شي
+  for (const col of cols){
+    if (col.length < 2) continue;
+    const box = [...col], near = y => box.reduce((q, z) => Math.abs(mid(z) - y) < Math.abs(mid(q) - y) ? z : q), ms = box.map(mid).sort((a, b) => a - b), pitch = Math.max(mh * 1.5, midOf(ms.slice(1).map((v, i) => v - ms[i])));
+    let top = Math.min(...box.map(q => q.y0)), bot = Math.max(...box.map(q => q.y1));
+    const nearEdge = (y0, y1) => y1 > top - pitch * 2.6 && y0 < bot + pitch * 2.6, wide = (y0, y1, nb) => wordsAt(y0, y1).filter(w => Math.min(w.bbox.x1, nb.x1) - Math.max(w.bbox.x0, nb.x1 - cw) > 0); // كلمات نفس المكان
+    const taken = (a, b) => col.some(q => { const m = (a + b) / 2; return (m > q.y0 - mh * 0.35 && m < q.y1 + mh * 0.35) || (mid(q) > a && mid(q) < b && b - a < mh * 1.6); });
+    let st = -1, lo = 0, hi = 0; const bands = [];
+    for (let y = 0; y <= c.height; y++){
+      const nb = y < c.height ? near(y) : null, a0 = nb ? Math.max(0, Math.round(nb.x1 - cw)) : 0, a1 = nb ? Math.min(c.width - 1, nb.x1) : 0; let n = 0, l = 1e9, r = -1;
+      if (nb) for (let x = a0; x <= a1; x++) if (ink(x, y)){ n++; if (x < l) l = x; if (x > r) r = x; }
+      if (n >= 2){ if (st < 0){ st = y; lo = l; hi = r; } else { lo = Math.min(lo, l); hi = Math.max(hi, r); } }
+      else if (st >= 0){ bands.push({ y0: st, y1: y, w: hi - lo }); st = -1; }
+    }
+    for (const b of bands){
+      const h = b.y1 - b.y0, m = (b.y0 + b.y1) / 2, inside = m > top && m < bot;
+      const parts = h > mh * 1.6 ? Math.max(1, Math.round(h / (mh * 1.35))) : 1; // سطرين لازقين
+      for (let k = 0; k < parts; k++){
+        const y0 = b.y0 + h * k / parts, y1 = b.y0 + h * (k + 1) / parts, hh = y1 - y0;
+        if (hh < mh * 0.5 || hh > mh * 2.2 || b.w < cw * 0.45 || taken(y0, y1)) continue;
+        const nb = near((y0 + y1) / 2), x0 = Math.max(0, Math.round(nb.x1 - cw));
+        const g = (await O.recognize(cut(c, x0 - mh * 0.4, y0 - mh * 0.4, cw + mh * 0.8, hh + mh * 0.8, 1.4))).data.text.trim();
+        const wt = wide(y0 - mh * 0.2, y1 + mh * 0.2, nb).map(w => w.text).join(' ');
+        if (inside || (nearEdge(y0, y1) && real(g) >= 6 && (!wt || real(wt) >= 5))){ col.push({ x0, x1: nb.x1, y0: Math.round(y0), y1: Math.round(y1), pn: null, lost: true, text: g }); top = Math.min(top, y0); bot = Math.max(bot, y1); }
+        else if (real(g) >= 7 && (!wt || real(wt) >= 7)) stray.push(wt || g);
+      }
+    }
+    // كلمات فيها أرقام كثيرة في العمود وما انحسبت
+    for (const l of L) for (const w of l.words){ const q = w.bbox; if (used.has(w) || real(w.text) < 4 || !nearEdge(q.y0, q.y1) || taken(q.y0, q.y1)) continue; const nb = near((q.y0 + q.y1) / 2);
+      if (Math.min(q.x1, nb.x1) - Math.max(q.x0, nb.x1 - cw) > cw * 0.45 && q.x1 - q.x0 < cw * 1.5) col.push({ ...q, pn: null, lost: true, text: w.text }); }
+    col.sort((a, b) => a.y0 - b.y0);
+  }
+  /* الكمية: عمود أرقام صغيرة بجنب عمود القطع (مو الترقيم 1،2،3 ولا اللي بعد عمود الأسعار) */
+  const INT = /^[×xX*(]?\d{1,3}[).]?$/, items = [], notes = [], all = cols.reduce((n, k) => n + k.length, 0); let done = 0, noQ = 0;
+  // أعمدة الأرقام الصغيرة (الكمية والترقيم) حول عمود القطع
+  const around = col => {
+    for (const r of col){
+      const ws = wordsAt(r.y0 - mh * 0.3, r.y1 + mh * 0.3), own = r.line ? r.line.words : [], W = [...new Set([...own, ...ws])].filter(w => w.bbox.x0 > r.x1 - cw * 0.05 || w.bbox.x1 < r.x0 + cw * 0.05);
+      const others = cols.filter(k => k !== col).map(k => k.reduce((q, z) => Math.abs(mid(z) - mid(r)) < Math.abs(mid(q) - mid(r)) ? z : q)); // ما نتعدى عمود القطع الثاني
+      r.side = W.filter(w => !others.some(z => ccx(z) > ccx(r) ? w.bbox.x1 > z.x0 : w.bbox.x0 < z.x1)).map(w => ({ w, dx: (w.bbox.x0 + w.bbox.x1) / 2 - ccx(r), t: w.text }));
+    }
+    const pts = col.flatMap((r, i) => r.side.filter(s => INT.test(s.t)).map(s => ({ i, dx: s.dx, n: +s.t.replace(/\D/g, ''), b: s.w.bbox }))).sort((a, b) => a.dx - b.dx), G = [];
+    for (const p of pts){ const g = G[G.length - 1]; if (g && p.dx - g[g.length - 1].dx < cw * 0.22) g.push(p); else G.push([p]); }
+    const dec = s => { const a = col.flatMap(r => { const d = r.side.filter(z => Math.sign(z.dx) === s && /^\W*[\d,]*\d[.,]\d\d\W*$/.test(z.t) && !/,$/.test(z.t)).map(z => Math.abs(z.dx)); return d.length ? [Math.min(...d)] : []; }); return a.length >= col.length * 0.4 ? midOf(a) : Infinity; };
+    const lim = { 1: dec(1), [-1]: dec(-1) }, seq = g => { const m = new Map(); g.forEach(p => m.set(p.n - p.i, (m.get(p.n - p.i) || 0) + 1)); const top = Math.max(...m.values()); if (g.length < 2 || new Set(g.map(p => p.n)).size <= g.length * 0.5) return 0;
+      return top >= (g.length === 2 ? 2 : Math.max(3, g.length * 0.7)) ? 2 : top >= Math.max(2, g.length * 0.3) ? 1 : 0; }; // 2 = ترقيم أكيد، 1 = يمكن ترقيم ويمكن كمية
+    return G.map(g => ({ g, dx: midOf(g.map(p => p.dx)), cv: new Set(g.map(p => p.i)).size / col.length, sq: seq(g) })).map(k => ({ ...k, seq: k.sq === 2 })).filter(k => Math.abs(k.dx) < lim[Math.sign(k.dx) || 1] && k.g.filter(p => p.n).length > k.g.length * 0.5);
+  };
+  for (const col of cols){
+    // سطر رقمه مطموس كله (ما فيه حبر): نعرفه من الكمية أو الترقيم اللي بنفس السطر
+    if (col.length >= 2){
+      const S = around(col).filter(k => k.cv >= 0.5), at = y => col.reduce((q, z) => Math.abs(mid(z) - y) < Math.abs(mid(q) - y) ? z : q), y0 = Math.min(...col.map(r => r.y0)), y1 = Math.max(...col.map(r => r.y1)), ms = col.map(mid).sort((a, b) => a - b), pitch = midOf(ms.slice(1).map((v, i) => v - ms[i])), add = [];
+      for (const w of L.flatMap(l => l.words)){
+        if (used.has(w) || !INT.test(w.text)) continue; const m = (w.bbox.y0 + w.bbox.y1) / 2, nb = at(m), k = S.find(k => Math.abs((w.bbox.x0 + w.bbox.x1) / 2 - ccx(nb) - k.dx) < cw * 0.22); if (!k) continue;
+        const inside = m > y0 && m < y1, n = +w.text.replace(/\D/g, ''); if (!inside && (m < y0 - pitch * 1.6 || m > y1 + pitch * 1.6 || n > 50 && !k.seq || !n)) continue;
+        if ([...col, ...add].some(r => Math.abs(mid(r) - m) < Math.max(mh * 0.8, Math.min(pitch * 0.45, mh * 1.6)))) continue;
+        add.push({ x0: Math.round(nb.x1 - cw), x1: nb.x1, y0: Math.round(m - mh / 2), y1: Math.round(m + mh / 2), pn: null, lost: true, text: '' });
+      }
+      col.push(...add); col.sort((a, b) => a.y0 - b.y0);
+      const d = col.map(mid).slice(1).map((v, i) => v - mid(col[i])), md = midOf(d), reg = d.length >= 4 && d.filter(z => z > md * 0.8 && z < md * 1.25).length >= d.length * 0.75;
+      if (reg) d.forEach((z, i) => { if (z > md * 1.7) notes.push(`فيه فراغ بين ${col[i].pn || 'سطر'} و ${col[i + 1].pn || 'سطر'} في الصورة، يمكن فيه سطر ما انقرا. قارنها بورقة الزبون`); });
+    }
+    const cand = around(col); let good = cand.filter(k => k.cv >= 0.5 && !k.seq); const seqs = cand.filter(k => k.cv >= 0.5 && k.seq);
+    let shaky = ''; if (good.length > 1){ const best = Math.max(...good.map(k => k.cv)); const top = good.filter(k => k.cv > best - 0.25); shaky = top.length > 1 ? 'فيه أكثر من عمود أرقام، تأكد من الكمية' : ''; good = [top.sort((a, b) => Math.abs(b.dx) - Math.abs(a.dx))[0]]; }
+    if (!good.length && seqs.length > 1){ good = [seqs.sort((a, b) => b.dx - a.dx)[0]]; shaky = 'ما عرفت عمود الكمية من الترقيم، تأكد منها'; }
+    if (window.__dbg) window.__dbg.push(cand.map(k => [Math.round(k.dx), +k.cv.toFixed(2), k.seq, k.g.map(p => p.i + ':' + p.n).join(' ')]), col[1] && col[1].side.map(z => [z.t, Math.round(z.dx)]));
+    const qcol = good[0], any = cand.some(k => !k.seq && k.cv >= 0.12) || seqs.length === 1 && col.length < 3;
+    if (qcol) qcol.w = midOf(qcol.g.map(p => p.b.x1 - p.b.x0));
+    // الكمية وسط الكلام (رسالة، مو جدول) ممكن تكون رقم ثاني مثل «ربع 84»: لازم الأرقام مصفوفة على خط واحد، وإلا تنبيه
+    const off = new Map();
+    if (qcol && qcol.sq === 1) shaky = shaky || 'يمكن هذا ترقيم السطور مو الكمية، تأكد منها';
+    if (qcol){
+      const G = qcol.g, fit = [b => b.x0, b => b.x1, b => (b.x0 + b.x1) / 2].map(e => {
+        const Y = G.map(p => (p.b.y0 + p.b.y1) / 2), X = G.map(p => e(p.b)), sl = []; for (let a = 0; a < G.length; a++) for (let z = a + 1; z < G.length; z++) if (Math.abs(Y[z] - Y[a]) > mh * 0.5) sl.push((X[z] - X[a]) / (Y[z] - Y[a]));
+        const m = sl.length ? midOf(sl) : 0, k = midOf(X.map((x, a) => x - m * Y[a])), d = X.map((x, a) => Math.abs(x - m * Y[a] - k)), srt = [...d].sort((a, z) => a - z); return { d, bad: srt[Math.min(srt.length - 1, Math.ceil(srt.length * 0.8) - (srt.length < 5 ? 0 : 1))] };
+      }).sort((a, z) => a.bad - z.bad)[0];
+      if (G.length < 3 || fit.bad > mh * 0.8) shaky = shaky || 'الكمية مو في عمود واضح، تأكد منها'; else G.forEach((p, a) => { if (fit.d[a] > mh * 1.5) off.set(p.i, 1); });
+    }
+    for (const r of col){
+      P(0.2 + 0.8 * done++ / all);
+      const h = r.y1 - r.y0, pad = Math.round(Math.max(h, mh) * 0.35), w = r.x1 - r.x0, i = col.indexOf(r), reads = [];
+      // مقاسات ومصدر مختلف (الأصلية قبل التنظيف) عشان الغلطة ما تتكرر بنفس الشكل
+      for (const [from, size, m] of [[o, 22, '8'], [o, 30, '7'], [c, 40, '7']]){ if (r.pn && reads.length === 2 && reads[0] === r.pn && reads[1] === r.pn) break; await mode(m); const k = size / Math.max(h, mh * 0.6), t = (await O.recognize(cut(from, r.x0 - pad * 2, r.y0 - pad, w + pad * 4, h + pad * 2, k))).data.text.trim(), z = ocrPn(t.replace(/^[^0-9A-Za-z]+/, '')); reads.push(z); }
+      const seenR = [...(r.pn ? [r.pn] : []), ...reads.filter(Boolean)], votes = new Map(); seenR.forEach(z => votes.set(z, (votes.get(z) || 0) + 1));
+      const rank = [...votes].sort((a, b) => (b[1] + (inCat(normKey(b[0])) >= 0 ? 1.5 : 0)) - (a[1] + (inCat(normKey(a[0])) >= 0 ? 1.5 : 0))).map(z => z[0]);
+      const pn = rank[0] || '', agree = reads.filter(z => z === pn).length;
+      let why = r.lost ? 'ما انقرا الرقم زين' : rank.length > 1 ? 'قراءة ثانية طلعت ' + rank[1] : agree < (inCat(normKey(pn)) >= 0 ? 1 : 2) ? 'الرقم مو واضح' : '';
+      // الكمية: من العمود، وتنقرا مرة ثانية لحالها
+      let q = 0, qb = null, qwhy = '';
+      if (qcol){
+        const p = qcol.g.filter(p => p.i === i), cx = ccx(r) + qcol.dx; if (p.length === 1){ q = p[0].n; qb = p[0].b; }
+        const hw = Math.max(qcol.w, mh) * 0.5 + mh * 0.55, b = qb ? { x0: qb.x0 - mh * 0.6, x1: qb.x1 + mh * 0.6, y0: qb.y0 - mh * 0.4, y1: qb.y1 + mh * 0.4 } : { x0: cx - hw, x1: cx + hw, y0: r.y0 - mh * 0.5, y1: r.y1 + mh * 0.5 };
+        const rd = []; for (const [m, k] of [['7', 1.3], ['10', 1]]){ if (q && rd.length && rd[0] === q) break; await mode(m, '0123456789'); const t = (await O.recognize(cut(c, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, k))).data.text.replace(/\D/g, ''); if (t) rd.push(+t); }
+        qb = b; const same = rd.filter(z => z === q).length;
+        if (!q){ q = rd[0] || 0; qwhy = q ? 'الكمية مو واضحة، تأكد منها' : 'الكمية مو واضحة، حطيتها 1'; } else if (rd.some(z => z !== q) || !same) qwhy = 'الكمية مو واضحة، تأكد منها';
+        if (q && !okQ(q)){ q = 1; qwhy = 'الكمية مو واضحة، حطيتها 1'; }
+        if (!qwhy && (shaky || off.has(i))) qwhy = shaky || 'الكمية مو في عمود واضح، تأكد منها';
+      } else if (any) qwhy = 'الكمية مو واضحة، حطيتها 1'; else noQ++;
+      // الصورة: الرقم ومعه الكمية
+      const A = { x0: Math.max(0, r.x0 - pad), y0: Math.max(0, r.y0 - pad) }, aw = w + pad * 2, ah = h + pad * 2, bw = qb ? qb.x1 - qb.x0 : 0, K = Math.min(1, 60 / ah), pic = document.createElement('canvas'); pic.width = Math.round((aw + (bw ? bw + mh : 0)) * K); pic.height = Math.round(ah * K);
+      const pc = pic.getContext('2d'); pc.fillStyle = '#fff'; pc.fillRect(0, 0, pic.width, pic.height); pc.imageSmoothingQuality = 'high'; pc.drawImage(o, A.x0, A.y0, aw, ah, 0, 0, aw * K, ah * K);
+      if (bw){ const qy = (qb.y0 + qb.y1) / 2 - ah / 2; pc.drawImage(o, qb.x0, qy, bw, ah, (aw + mh) * K, 0, bw * K, ah * K); pc.fillStyle = '#c7c9c7'; pc.fillRect((aw + mh / 2) * K, 0, 1, pic.height); }
+      items.push({ pn, raw: (r.text || '').replace(/\s+/g, ' ').slice(0, 24), qty: q || 1, name: '', why: [why, qwhy].filter(Boolean).join(' · '), crop: pic.toDataURL('image/jpeg', 0.82) });
+    }
+  }
+  if (noQ) notes.push(`ما لقيت عمود كمية في الصورة لـ ${noQ} سطر، حطيتها 1. تأكد من الكميات عند الزبون`);
+  // سطور برا عمود الأرقام فيها أرقام كثيرة وما انعرفت
+  const ys = cols.flat(), left = L.map(l => ({ l, t: l.words.filter(w => !used.has(w)).map(w => w.text).join(' ') })).filter(x => { const b = bb(x.l.words); return !ys.some(r => r.line === x.l || (mid(r) > b.y0 && mid(r) < b.y1)) && x.l.words.some(w => /\d{4,}/.test(w.text) && impDigits(w.text) >= 7) && parseLine(x.t).left; }).map(x => x.t.slice(0, 60));
+  return { items, left: [...new Set([...left, ...stray])], notes };
+}
+async function readAny(files){
+  if (STAFF || IBUSY) return; IBUSY = true;
+  const report = [], errs = []; let lock = null;
+  $('iProg').classList.remove('hidden'); $('iPick').disabled = true; $('iText').readOnly = true; impSummary();
+  const P = (t, f) => { $('iMsg').textContent = t; $('iBar').style.width = Math.round(f * 100) + '%'; };
+  try { lock = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch(e){}
+  while (LINES.length && !LINES[LINES.length - 1].t.trim()) LINES.pop();
+  for (let i = 0; i < files.length; i++){
+    const f = files[i], n = (f.name || '').toLowerCase(), at = files.length > 1 ? ` (${i + 1} من ${files.length})` : '', img = f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/.test(n);
+    const go = (t, x) => P(t + at, (i + x) / files.length); go(img ? 'أقرأ الصورة…' : 'أقرأ الملف…', 0);
+    try {
+      let R = [];
+      if (/\.pdf$/.test(n) || f.type === 'application/pdf') R = [await pdfRead(f, x => go('أقرأ الملف…', x))];
+      else if (/\.(xlsx|xlsm|xls)$/.test(n)){ const S = await xlsxSheets(f); R = S.filter(s => s.length).map((s, k) => tableRead(s, S.length > 1 ? `${f.name} (صفحة ${k + 1})` : f.name)); if (S.length > 1) R = R.filter(r => r.items.length || r.left.length); }
+      else if (/\.(csv|tsv)$/.test(n)) R = [tableRead(csvRows(await csvText(f)), f.name)];
+      else if (/\.txt$/.test(n)){ const r = parseAll((await csvText(f)).split(/\r?\n/).map(t => ({ id: 0, t }))); R = [{ ...r, notes: [] }]; }
+      else if (img) R = [await imageRead(f, x => go('أقرأ الصورة…', x))];
+      else throw new Error('نوع الملف غير مدعوم (إكسل، PDF، CSV، أو صورة)');
+      const its = R.flatMap(r => r.items); LINES.push(...its.map(mkLine));
+      LEFT.push(...R.flatMap(r => r.left)); for (const t of R.flatMap(r => r.notes || [])) NOTES.push({ id: LID++, t });
+      report.push({ n: f.name, c: its.length, img }); if (!its.length) errs.push(`${f.name}: ما لقيت أرقام قطع`);
+    } catch(e){ errs.push(`${f.name}: ${e.message || e}`); }
+  }
+  for (const t of errs) NOTES.push({ id: LID++, t: 'ما انقرا — ' + t, bad: true });
+  await ocrClose(); try { lock && lock.release(); } catch(e){}
+  LEFT = [...new Set(LEFT)]; IREP = report.filter(r => r.c); IBUSY = false; $('iPick').disabled = false; $('iText').readOnly = false; $('iProg').classList.add('hidden');
+  linesToBox(); impSummary(); impSave(true);
+}
+let IREP = [];
+
+/* ---------- صفحة الاستيراد ---------- */
+let ISUM = null;
+function impSummary(){
+  if (STAFF) return;
+  const typed = new Map([...$('iSum').querySelectorAll('[data-dk]')].map(b => [b.dataset.dk, [b.querySelector('[data-dp]').value, b.querySelector('[data-dq]').value, b.dataset.src]]));
+  const { items, left } = parseAll(LINES), { list, dup } = mergeItems(items), D = list.filter(x => x.why), L = [...new Map([...left, ...LEFT].map(t => [impNorm(t).replace(/\D/g, ''), t])).values()]; ISUM = { list };
+  $('iClear').classList.toggle('hidden', !LINES.some(l => l.t.trim()) && !NOTES.length && !L.length);
+  const noteHtml = NOTES.map(x => `<div class="inote${x.bad ? ' bad' : ''}"><span>⚠️ ${esc(x.t)}</span><button class="btn sec" data-nok="${x.id}">تمام</button></div>`).join('');
+  const leftHtml = L.length ? `<div class="inote"><span>⚠️ سطور فيها أرقام ما عرفتها كقطع، شيّك عليها:<bdi class="lf">${L.slice(0, 30).map(esc).join('<br>')}${L.length > 30 ? `<br>+ ${L.length - 30}` : ''}</bdi></span></div>` : '';
+  if (!list.length){ $('iSum').innerHTML = noteHtml + leftHtml; return; }
+  let ok = 0, no = 0, nf = 0;
+  for (const x of list){ const i = impFind(x.pn); if (i < 0) nf++; else { const r = row(i); r.q1 + r.q2 > 0 ? ok++ : no++; } }
+  const pics = IREP.filter(r => r.img), stop = D.length || NOTES.length || IBUSY ? ' disabled' : '';
+  const src = x => `${x.pn}|${x.qty}`, key = x => `${x.lid}:${x.k}`;
+  $('iSum').innerHTML = (pics.length ? `<div class="hint" style="margin:10px 2px 0">طلع ${N(pics.reduce((a, r) => a + r.c, 0))} سطر من ${pics.length > 1 ? `الصور (${pics.map(r => r.c).join(' + ')})` : 'الصورة'}. قارنها بعدد السطور عند الزبون.</div>` : '') + noteHtml
+    + (D.length ? `<div class="warn" style="margin-top:12px">⚠️ ${N(D.length)} تحتاج تتأكد منها قبل ما تبدأ</div>` : '')
+    + D.map(x => { const l = LINES.find(l => l.id === x.lid); return `<div class="dbt" data-dk="${key(x)}" data-src="${esc(src(x))}">${CROPS.has(x.lid) ? `<img class="crop" alt="" src="${CROPS.get(x.lid)}">` : `<div class="dl" dir="auto">${esc(l ? l.t : '')}</div>`}<div class="hint" style="margin:6px 0 0">${esc(x.why)}</div><div class="r"><input value="${esc(x.pn || (impDigits(x.raw || '') >= 4 ? impNorm(x.raw).replace(/ × \d+$/, '') : ''))}" data-dp placeholder="اكتب الرقم" autocapitalize="characters" autocomplete="off" aria-label="رقم القطعة"><input value="${x.qty}" data-dq inputmode="numeric" style="flex:0 0 46px" aria-label="الكمية"><button class="btn" data-dok>صح</button><button class="btn danger" data-ddel>حذف</button></div></div>`; }).join('')
+    + leftHtml + (dup.length ? `<div class="hint" style="margin:10px 2px 0">أرقام مكررة جمعت كميتها: <bdi dir="ltr">${dup.slice(0, 20).map(esc).join('، ')}${dup.length > 20 ? ' …' : ''}</bdi></div>` : '')
+    + `<table class="sum"><tr><td>الأرقام في القائمة</td><td>${N(list.length)}</td></tr><tr><td>✅ متوفرة</td><td>${N(ok)}</td></tr><tr><td>📦 غير متوفرة</td><td>${N(no)}</td></tr><tr><td>❓ مو موجودة بالنظام</td><td>${N(nf)}</td></tr></table>
+    <div class="row"><button class="btn" data-go="all"${stop}>ابدأ بالكل (${N(list.length)})</button><button class="btn sec" data-go="ok"${ok ? stop : ' disabled'}>المتوفرة بس (${N(ok)})</button></div>`;
+  for (const b of $('iSum').querySelectorAll('[data-dk]')){ const t = typed.get(b.dataset.dk); if (t && t[2] === b.dataset.src){ b.querySelector('[data-dp]').value = t[0]; b.querySelector('[data-dq]').value = t[1]; } }
+}
+function impFind(pn){ const k = normKey(pn); return k ? inCat(k) : -1; }
+// رقم مكتوب بيدك في مربع التنبيه
+function typedPn(v){ const t = impNorm(v).trim().toUpperCase(), c = cellPn(t); if (c) return c.pn; const k = normKey(t); return k.length >= 8 && k.length <= 16 && impDigits(k) >= 4 && /^[0-9A-Z]+([- ]?[0-9A-Z]+)*$/.test(t) ? t.replace(/\s+/g, '-') : ''; }
+function resolveDoubt(box, del){
+  const [lid, k] = box.dataset.dk.split(':').map(Number), at = LINES.findIndex(l => l.id === lid); if (at < 0) return;
+  const mine = parseAll(LINES).items.filter(x => x.lid === lid); let pn = '', q = 1;
+  if (!del){
+    pn = typedPn(box.querySelector('[data-dp]').value); q = +impNorm(box.querySelector('[data-dq]').value).trim();
+    if (!pn){ toast('رقم القطعة مو كامل، تأكد منه'); return; } if (!Number.isInteger(q) || q < 1 || q > 9999){ toast('اكتب الكمية رقم صحيح'); return; }
+  }
+  // السطر اللي فيه أكثر من رقم ينفك: كل رقم في سطر، والباقي يبقى عليه تنبيهه
+  const out = mine.map(x => { if (x.k !== k) return mkLine(x); return del ? null : mkLine({ pn, qty: q, name: x.name }); }).filter(Boolean), keep = out[mine.filter(x => !(del && x.k === k)).findIndex(x => x.k === k)] || out[0];
+  if (CROPS.has(lid)){ if (keep){ CROPS.set(keep.id, CROPS.get(lid)); } CROPS.delete(lid); CROPS_DIRTY = true; }
+  LINES.splice(at, 1, ...out); linesToBox(); impSummary(); impSave();
+}
+function openImport(){
+  if (STAFF) return; show('vImport'); linesToBox(); impSummary(); window.scrollTo(0, 0);
+}
+function impReset(){ LINES = []; NOTES = []; LEFT = []; IREP = []; IMP = null; ISUM = null; CROPS.clear(); CROPS_DIRTY = false; $('iText').value = ''; $('iSum').innerHTML = ''; impWipe(); impBtn(); }
+function startWalk(onlyOk){
+  if (STAFF || IBUSY || NOTES.length || !ISUM) return; const { list } = mergeItems(parseAll(LINES).items); if (!list.length || list.some(x => x.why)) return;
+  const L = list.map(x => ({ pn: x.pn, qty: x.qty, q: x.qty, name: x.name, crops: x.crops, st: '' })), avail = x => { const i = impFind(x.pn); if (i < 0) return false; const r = row(i); return r.q1 + r.q2 > 0; };
+  const pick = onlyOk ? L.filter(avail) : L; if (!pick.length) return;
+  IMP = { list: pick, at: 0, out: L.length - pick.length }; NOTES = []; LEFT = []; impSave(true); drawWalk();
+}
+
+/* ---------- رقم ورا رقم ---------- */
+const NEAR = new Map();
+// الرقم مو موجود بالضبط: قريب منه (لون ثاني أو بدون لون) أو قطع هو بديل لها. يختار أسامة، بدون مطابقة تلقائية
+function nearFor(pn){
+  const ver = CAT.meta && CAT.meta.version || ''; if (NEAR.ver !== ver){ NEAR.clear(); NEAR.ver = ver; }
+  const k = normKey(pn); if (NEAR.has(k)) return NEAR.get(k);
+  const want = new Map(), need = new Set([k, ...(IMP ? IMP.list : []).filter(x => impFind(x.pn) < 0).map(x => normKey(x.pn))]);
+  for (const z of need){ if (NEAR.has(z)) continue; NEAR.set(z, { near: [], alt: [] }); want.set(z, z); if (z[0] !== 'X') want.set('X' + z, z); }
+  for (const z of new Set(want.values())){
+    const b = z.replace(/^X(?=\d)/, ''), base = b.length >= 12 ? b.slice(0, 10) : b, out = NEAR.get(z).near; if (base.length < 8) continue;
+    for (const c of [base, 'X' + base]) for (const i of prefixIdx(c, 30)) if (CAT.keys[i].length - c.length <= 4) out.push(row(i).pn);
+  }
+  for (let i = 0; i < CAT.lines.length; i++){ // نفس قاعدة search(): الرقم بديل لقطعة ثانية
+    const l = CAT.lines[i], t = l.lastIndexOf('\t'); if (t === l.length - 1) continue;
+    for (const a of l.slice(t + 1).split(' ')){ const z = want.get(normKey(a)); if (z){ const o = NEAR.get(z), p = l.slice(0, l.indexOf('\t')); if (o.alt.length < 200 && !o.alt.includes(p) && !o.near.includes(p)) o.alt.push(p); } }
+  }
+  return NEAR.get(k);
+}
+const wItem = () => IMP && IMP.at < IMP.list.length ? IMP.list[IMP.at] : null;
+const wOpen = () => !!IMP && !STAFF && !$('vWalk').classList.contains('hidden');
+const wPn = x => x.sub || x.pn, wIdx = x => x.sub ? exactIdx(x.sub) : impFind(x.pn);
+// البطاقة وقت المشي: الكمية حقة القائمة، مو اللي في الرد من قبل
+function walkQty(pn){ if (!wOpen()) return null; const x = wItem(); if (!x) return null; const i = wIdx(x); return i >= 0 && row(i).pn === pn ? x : null; }
+const cropHtml = x => (x.crops || []).filter(id => CROPS.has(id)).map(id => `<img class="crop" alt="صورة الرقم من الورقة" src="${CROPS.get(id)}">`).join('');
+function drawWalk(){
+  if (STAFF || !IMP) return; show('vWalk'); $('results').innerHTML = ''; lastResults = []; shown = 0;
+  if (IMP.at >= IMP.list.length) return drawWalkEnd();
+  const x = wItem(), n = IMP.list.length, i = wIdx(x), r = i >= 0 ? row(i) : null, avail = r && r.q1 + r.q2 > 0, inB = r && BASKET.find(b => b.pn === r.pn), oth = inB ? inB.qty - (x.added === r.pn ? x.addq : 0) : 0;
+  let body;
+  if (r) body = card(r);
+  else {
+    const c = nearFor(x.pn), li = p => altsHtml({ alts: p }).replace(/data-act="go"/g, 'data-act="go" data-pick');
+    body = `<div class="card"><div class="ctop"><span class="pn">${esc(x.pn)}</span><span class="cps"><button class="copy" data-act="copy" data-pn="${esc(x.pn)}">نسخ الرقم</button></span></div><div class="stats"><span class="st no">❓ مو موجودة بالنظام</span></div>
+      ${c.near.length ? `<div class="alts"><div class="hint" style="margin:0 2px 4px">أرقام قريبة منه، اختر لو وحدة منها هي المطلوبة:</div>${li(c.near)}</div>` : ''}${c.alt.length ? `<div class="alts"><div class="hint" style="margin:0 2px 4px">الرقم مو موجود كقطعة، بس هو بديل للقطع هذي. اختر منها:</div>${li(c.alt)}</div>` : ''}
+      ${c.near.length || c.alt.length ? '' : '<div class="hint" style="margin:10px 2px 0">تأكد من الرقم مع الزبون، أو تخطّاها.</div>'}</div>`;
+  }
+  $('wBody').innerHTML = `<div class="whead"><div class="t"><span>القطعة ${N(IMP.at + 1)} من ${N(n)}</span><button class="btn sec" data-w="stop">إيقاف مؤقت</button></div>
+    <div class="bar"><i style="width:${Math.round(IMP.at / n * 100)}%"></i></div>
+    <div class="c">طلب الزبون: <b>${x.name ? esc(x.name) : '<bdi dir="ltr">' + esc(x.pn) + '</bdi>'}</b> · الكمية <b>${N(x.qty)}</b></div>${cropHtml(x)}
+    ${x.sub ? `<div class="wsub"><span>بدل <bdi dir="ltr">${esc(x.pn)}</bdi></span><button class="copy" data-w="orig">↩️ رجوع للأصلية</button></div>` : ''}${oth > 0 ? `<div class="wsub"><span>موجودة في الرد من قبل بكمية ${N(oth)}. إضافتها هنا تنجمع معها.</span></div>` : ''}${x.st && x.st !== 'skip' && x.added && inB ? '<div class="wsub"><span>✓ أضفتها. لو تضغط مرة ثانية تتحدّث بس.</span></div>' : ''}</div>
+    <div class="wtot"><span>المجموع للحين (${N(BASKET.length)} قطعة)</span><b>${money(origTotal())} ريال</b></div>${body}`;
+  if (r && !avail){
+    const b = r.comp || r.sell, d = x.odisc ?? (inB && inB.odisc != null ? inB.odisc : ORDER_DISC), net = Math.round(b * (100 - d)) / 100;
+    $('wBody').querySelector('.pr.main').outerHTML = `<div class="pr main" data-wo><div class="l">سعر الطلبية شامل الضريبة</div><div class="v" style="font-size:22px" data-wop>${b ? money(withVat(net)) + ' ريال' : 'ما لها سعر في النظام'}</div>
+      <div class="disc"><span>خصم الطلبية</span><button data-wd="-1">−</button><input data-wdi type="number" inputmode="decimal" value="${d}" aria-label="خصم الطلبية"><b>%</b><button data-wd="1">+</button></div>
+      <div class="s">${b ? `من ${r.comp ? 'سعر الشركه' : 'سعر البيع'} ${money(b)} بدون ضريبة` : 'تقدر تضيفها وتتفق على السعر مع الزبون'}</div></div>`;
+  }
+  const back = `<button class="btn sec" data-w="back"${IMP.at ? '' : ' disabled'}>السابق</button>`, skip = '<button class="btn sec" data-w="skip">تخطي</button>';
+  $('wBtns').innerHTML = !r ? `<div class="row">${back}<button class="btn" style="flex:2" data-w="skip">التالي</button></div>`
+    : avail ? `<div class="row">${back}${skip}<button class="btn" style="flex:2" data-w="add">أضف والتالي</button></div>`
+    : `<div class="lbl">غير متوفرة. اختر نوع الطلب ويضيفها ويروح للتالي:</div><div class="row"><button class="btn" data-w="urgent">مستعجل</button><button class="btn" data-w="normal">عادي</button><button class="btn" data-w="japan">اليابان</button></div><div class="row">${back}${skip}<button class="btn sec" data-w="none">بدون طلبية</button></div>`;
+  window.scrollTo(0, 0);
+}
+// وضع القطعة من السلة نفسها (لو حذفتها من صفحة الرد تنحسب تخطيتها)
+function wState(x){ if (x.added){ const b = BASKET.find(b => b.pn === x.added); return !b ? 'skip' : b.avail ? 'add' : b.order === 'none' ? 'none' : 'order'; } return wIdx(x) < 0 ? 'nf' : 'skip'; }
+function drawWalkEnd(){
+  const S = IMP.list.map(wState), c = k => N(S.filter(s => s === k).length), nf = IMP.list.filter((x, i) => S[i] === 'nf');
+  $('wBody').innerHTML = `<div class="box" style="max-width:640px;margin-top:8px"><h2>خلصت القائمة ✓</h2><table class="sum">
+    <tr><td>✅ أضفتها (متوفرة)</td><td>${c('add')}</td></tr><tr><td>📦 أضفتها كطلبية</td><td>${c('order')}</td></tr><tr><td>❌ بدون طلبية</td><td>${c('none')}</td></tr><tr><td>تخطيتها</td><td>${c('skip')}</td></tr><tr><td>❓ مو موجودة بالنظام</td><td>${N(nf.length)}</td></tr>
+    ${IMP.out ? `<tr><td>ما دخلت (اخترت المتوفرة بس)</td><td>${N(IMP.out)}</td></tr>` : ''}<tr><td><b>المجموع شامل الضريبة</b></td><td>${money(origTotal())} ريال</td></tr></table>
+    ${nf.length ? `<div class="ctop" style="margin-bottom:4px"><span class="hint" style="margin:0">أرقام تتأكد منها مع الزبون:</span>${nf.length > 1 ? `<button class="copy" data-w="copynf">نسخ الكل (${N(nf.length)})</button>` : ''}</div>${nf.map(x => `<div class="altrow"><span class="pn">${esc(x.pn)}</span><span class="hint" style="margin:0">${esc(x.name || '')}</span><button class="copy" data-act="copy" data-pn="${esc(x.pn)}">نسخ الرقم</button></div>`).join('')}` : ''}</div>`;
+  $('wBtns').innerHTML = `<div class="row"><button class="btn sec" data-w="back">السابق</button><button class="btn" style="flex:2" data-w="reply">💬 الرد وعرض السعر</button></div>`;
+  window.scrollTo(0, 0);
+}
+// يشيل اللي أضافته هالقطعة من السلة، ويرجّع مكانها
+function wUndo(x){
+  if (!x.added) return -1; const k = BASKET.findIndex(b => b.pn === x.added), q = x.addq || 0; x.added = ''; x.addq = 0; if (k < 0) return -1;
+  TOT = null; if (BASKET[k].qty > q){ BASKET[k].qty -= q; return -1; } BASKET.splice(k, 1); return k;
+}
+function wPut(x, i, a){
+  const r = row(i), same = x.added === r.pn && BASKET.find(b => b.pn === r.pn), old = same ? { name: same.name, nameEdited: same.nameEdited, elec: same.elec } : null, at = wUndo(x); let b = BASKET.find(z => z.pn === r.pn);
+  if (b) b.qty += x.q;
+  else { CQTY.set(r.pn, x.q); toggleBasket(i); b = BASKET[BASKET.length - 1]; b.qty = x.q; if (old) Object.assign(b, old); if (at >= 0){ BASKET.pop(); BASKET.splice(at, 0, b); } }
+  if (!(b.name || '').trim() && !b.nameEdited && x.name) b.name = x.name;
+  if (!b.avail){ b.order = a; if (x.odisc != null) b.odisc = x.odisc; b.price = orderPrice(b); }
+  x.added = r.pn; x.addq = x.q; TOT = null; CQTY.set(r.pn, b.qty);
+}
+function wDo(a){
+  if (STAFF || !IMP) return;
+  if (a === 'stop') return goSearch();
+  if (a === 'reply'){ impReset(); goSearch(); if (BASKET.length) $('rOpen').click(); else toast('ما أضفت ولا قطعة'); return; }
+  if (a === 'back'){ IMP.at = Math.max(0, IMP.at - 1); impSave(true); return drawWalk(); }
+  const x = wItem(); if (!x) return;
+  if (a === 'orig'){ wUndo(x); x.sub = ''; x.st = ''; x.odisc = null; saveBasket(); return drawWalk(); }
+  const i = wIdx(x);
+  if (a === 'skip' || i < 0){ wUndo(x); x.st = 'skip'; } else { wPut(x, i, a); x.st = a; }
+  IMP.at++; saveBasket(); impSave(true); renderBasketBar(); drawWalk();
+}
+function wPick(pn){ // بديل أو رقم قريب: يطلع مكان القطعة الحالية بنفس الكمية
+  const x = wItem(), j = exactIdx(pn); if (!x) return; if (j < 0){ toast('مو موجودة بالنظام'); return; }
+  const p = row(j).pn, i0 = impFind(x.pn); wUndo(x); x.sub = i0 >= 0 && row(i0).pn === p ? '' : p; x.st = ''; x.odisc = null; saveBasket(); drawWalk();
+}
+function impBtn(){
+  const on = !!IMP && !STAFF; $('impOpen').innerHTML = on ? `▶️ كمّل قائمة الزبون (${N(Math.min(IMP.at + 1, IMP.list.length))} من ${N(IMP.list.length)})` : '📥 استيراد قائمة'; $('impDrop').classList.toggle('hidden', !on);
+}
+
+/* ---------- حفظ القائمة على الجهاز ---------- */
+function impState(){ return { v: 1, imp: IMP, lines: IMP ? [] : LINES, notes: IMP ? [] : NOTES, left: IMP ? [] : LEFT, rep: IMP ? [] : IREP, lid: LID, basket: IMP ? BASKET : null, tot: TOT, ship: SHIP, dovr: [...DOVR], povr: [...POVR], vinc: [...VINC], cqty: [...CQTY] }; }
+function impActive(){ return !STAFF && IREADY && (IMP || LINES.some(l => l.t.trim()) || NOTES.length); }
+function impSave(now){
+  if (!impActive()) return; clearTimeout(ISAVE); ISAVE = now ? null : setTimeout(impFlush, 250); if (now) impFlush();
+}
+function impFlush(){
+  clearTimeout(ISAVE); ISAVE = null; if (!impActive()) return ICHAIN; const s = JSON.parse(JSON.stringify(impState())), cr = CROPS_DIRTY ? [...CROPS] : null; CROPS_DIRTY = false;
+  return ICHAIN = ICHAIN.then(async () => { if (cr) await idbSet('impcrops', cr); await idbSet('implist', s); }).catch(() => { if (!IWARN){ IWARN = true; toast('ما قدرت أحفظ القائمة على الجهاز'); } });
+}
+function impWipe(){ clearTimeout(ISAVE); ISAVE = null; return ICHAIN = ICHAIN.then(() => idbDrop(['implist', 'impcrops'])).catch(() => {}); }
+let IRES = null; // الزر ينتظرها: لو ضغطته أول ما يفتح الموقع ما يسبق القائمة المحفوظة
+function impRestore(){ return IRES = IRES || impRestoreRun(); }
+async function impRestoreRun(){
+  IREADY = true;
+  if (STAFF){ impWipe(); return; }
+  try {
+    const s = await idbGet('implist'); if (!s || s.v !== 1 || IMP || LINES.length) return; const cr = await idbGet('impcrops');
+    for (const [k, v] of cr || []) CROPS.set(k, v); LID = Math.max(LID, s.lid || 1);
+    if (s.imp){
+      IMP = s.imp; for (const [M, a] of [[DOVR, s.dovr], [POVR, s.povr], [VINC, s.vinc], [CQTY, s.cqty]]) for (const [k, v] of a || []) if (!M.has(k)) M.set(k, v);
+      if (!HAD_SS && !BASKET.length && s.basket){ BASKET = s.basket; TOT = s.tot; SHIP = s.ship; saveBasket(); renderBasketBar(); } // الموقع انقفل: السلة ترجع مع القائمة
+    } else { LINES = s.lines || []; NOTES = s.notes || []; LEFT = s.left || []; IREP = s.rep || []; }
+    impBtn();
+  } catch(e){}
+}
+addEventListener('pagehide', () => { if (ISAVE) impFlush(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && ISAVE) impFlush(); });
+
+$('impOpen').onclick = async () => { if (STAFF || !CAT) return; await impRestore(); if (STAFF || $('vSearch').classList.contains('hidden')) return; if (IMP) drawWalk(); else openImport(); };
+const twoTap = (b, t, fn) => { let on = 0; b.onclick = () => { if (on){ clearTimeout(on); on = 0; b.textContent = t; fn(); return; } b.textContent = 'متأكد؟ اضغط مرة ثانية'; on = setTimeout(() => { on = 0; b.textContent = t; }, 3500); }; };
+twoTap($('impDrop'), 'مسح قائمة الزبون', () => { impReset(); toast('انمسحت القائمة، والرد باقي مثل ما هو'); });
+twoTap($('iClear'), 'مسح القائمة', () => { if (!IBUSY) impReset(); impSummary(); });
+$('iBack').onclick = () => goSearch();
+let ITMR = 0;
+$('iText').oninput = () => { if (STAFF) return; syncLines($('iText').value); clearTimeout(ITMR); ITMR = setTimeout(impSummary, 120); impSave(); $('iSum').querySelectorAll('[data-go]').forEach(b => { b.disabled = true; }); };
+$('iPick').onclick = () => { if (!STAFF) $('iFile').click(); };
+$('iFile').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) await readAny(f); };
+$('iSum').addEventListener('click', e => {
+  if (STAFF) return; const t = e.target, box = t.closest('[data-dk]');
+  if (box && t.dataset.dok != null) return resolveDoubt(box, false); if (box && t.dataset.ddel != null) return resolveDoubt(box, true);
+  if (t.dataset.nok != null){ NOTES = NOTES.filter(n => n.id !== +t.dataset.nok); impSummary(); if (impActive()) impSave(); else impWipe(); return; }
+  const g = t.closest('[data-go]'); if (g && !g.disabled) startWalk(g.dataset.go === 'ok');
+});
+$('wBtns').onclick = e => { const b = e.target.closest('[data-w]'); if (b && !b.disabled) wDo(b.dataset.w); };
+function wDisc(v, full){
+  const x = wItem(); if (!x) return; x.odisc = Math.max(0, Math.min(100, Math.round((+v || 0) * 100) / 100)); const r = row(wIdx(x)), b = r.comp || r.sell, box = $('wBody').querySelector('[data-wo]');
+  if (b) box.querySelector('[data-wop]').innerHTML = money(withVat(Math.round(b * (100 - x.odisc)) / 100)) + ' ريال'; if (full) box.querySelector('[data-wdi]').value = x.odisc;
+  if (x.added === r.pn){ const z = BASKET.find(q => q.pn === r.pn); if (z && !z.avail){ z.odisc = x.odisc; z.price = orderPrice(z); TOT = null; saveBasket(); wTotal(); } } impSave();
+}
+function wTotal(){ const t = $('wBody').querySelector('.wtot b'); if (t) t.innerHTML = money(origTotal()) + ' ريال'; }
+$('wBody').addEventListener('click', async e => {
+  if (STAFF) return; const d = e.target.dataset.wd; if (d) return wDisc(Math.round(+$('wBody').querySelector('[data-wdi]').value || 0) + +d, true);
+  const w = e.target.closest('[data-w]'); if (w && w.dataset.w === 'copynf'){ if (await copyText(IMP.list.filter(x => wState(x) === 'nf').map(x => x.pn).join('\n'))) toast('تم نسخ الأرقام'); return; }
+  if (w) return wDo(w.dataset.w); const g = e.target.closest('[data-act="go"]'); if (g) return wPick(g.dataset.pn); await cardClick(e); wTotal(); impSave();
+});
+$('wBody').addEventListener('input', e => { if (STAFF) return; if (e.target.dataset.wdi != null){ if (e.target.value !== '') wDisc(e.target.value); return; } cardInput(e); wTotal(); impSave(); });
+$('wBody').addEventListener('change', e => { if (STAFF) return; if (e.target.dataset.wdi != null) return wDisc(e.target.value === '' ? ORDER_DISC : e.target.value, true); cardChange(e); wTotal(); impSave(); });
+Object.defineProperty(window, '__imp', { get: () => STAFF ? undefined : { parseList, parseAll, parseLine, tableRead, xlsxSheets, csvRows, imageRead, readAny, impFind, nearFor, impFlush, CROPS, get LINES(){ return LINES; }, get NOTES(){ return NOTES; }, get LEFT(){ return LEFT; }, get IMP(){ return IMP; }, get items(){ return parseAll(LINES).items; } } });
 window.__app = { search: q => search(q).map(row), doSearch, replyText, buildQuotePdf, staffLine, companyNo, get STAFF(){ return STAFF; }, get CAT(){ return CAT; }, get BASKET(){ return BASKET; }, get MV(){ return MV; }, get MVMETA(){ return MVMETA; } };
 start();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
