@@ -150,6 +150,7 @@ header{position:sticky;top:0;z-index:20;background:var(--brand);color:var(--bran
 .bi-t{flex:1;min-width:0}
 .nm{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px;background:var(--card);color:var(--ink)}
 .nm.empty{border:2px solid var(--p485)}
+.nmh{color:var(--muted);font-size:13.5px;margin-top:4px;overflow-wrap:anywhere}
 .bi-h{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .qty{display:flex;align-items:center;gap:6px}
 .qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px}
@@ -308,11 +309,12 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px}
 <div class="sheet hidden" id="rSheet">
   <div class="in">
     <div style="display:flex;align-items:center;margin-bottom:6px"><b style="flex:1" id="rTitle">الرد على الزبون</b><button class="btn sec" id="rClose" style="padding:6px 12px">إغلاق</button></div>
+    <label class="chk aonly" style="margin:0 0 6px"><input type="checkbox" id="rHideNm"> إخفاء أسماء القطع عن الزبون (الرقم بس)</label>
     <div id="rItems"></div>
     <div id="rTot"></div>
     <div id="rShipBox"></div>
     <label class="chk"><input type="checkbox" id="rShowPn"> إظهار رقم القطعة للزبون</label>
-    <div class="aonly"><label class="chk"><input type="checkbox" id="rShort"> رد مختصر (أسماء القطع والمجموع بس)</label><div class="hint" style="margin-top:8px">تقدر تعدّل النص قبل الإرسال:</div>
+    <div class="aonly"><label class="chk"><input type="checkbox" id="rShort"> <span id="rShortL">رد مختصر (أسماء القطع والمجموع بس)</span></label><div class="hint" style="margin-top:8px">تقدر تعدّل النص قبل الإرسال:</div>
     <textarea id="rText"></textarea>
     <input class="ph" id="rPhone" type="tel" inputmode="tel" placeholder="رقم الزبون (اختياري)"></div>
     <input class="ph" id="rCust" type="text" placeholder="اسم العميل لعرض السعر (اختياري)" style="direction:rtl;text-align:right">
@@ -798,7 +800,7 @@ function toggleBasket(i){
   }
   TOT = null; saveBasket(); renderBasketBar();
 }
-function saveBasket(){ try { sessionStorage.setItem('basket', JSON.stringify(BASKET)); sessionStorage.setItem('basketTot', TOT == null ? '' : String(TOT)); sessionStorage.setItem('basketShip', SHIP == null ? '' : String(SHIP)); } catch(e){} if (IMP) impSave(); }
+function saveBasket(){ if (!BASKET.length && !wOpen()) HIDE_NM = false; try { if (HIDE_NM) sessionStorage.setItem('basketHide', '1'); else sessionStorage.removeItem('basketHide'); sessionStorage.setItem('basket', JSON.stringify(BASKET)); sessionStorage.setItem('basketTot', TOT == null ? '' : String(TOT)); sessionStorage.setItem('basketShip', SHIP == null ? '' : String(SHIP)); } catch(e){} if (IMP) impSave(); }
 
 /* المجموع اللي تكتبه بيدك: الفرق يتوزع على القطع بالنسبة (مثل نظام المحل)، وهللات التقريب على أغلى قطعة كميتها ١ */
 const r2 = v => Math.round(v * 100) / 100;
@@ -824,6 +826,12 @@ function effPrices(){
 function bRow(b){ if (!CAT) return null; const j = exactIdx(b.pn); return j >= 0 ? row(j) : null; }
 function renderBasketBar(){ $('rCount').textContent = BASKET.length; $('rbar').classList.toggle('hidden', !BASKET.length || $('vSearch').classList.contains('hidden')); }
 let SHORT = false; let SHOW_PN = false; // رقم القطعة ما يظهر للزبون إلا إذا اخترت
+// إخفاء الأسماء (المدير بس): الرقم يطلع بدال الاسم، وتحته الملاحظة اللي تكتبها للقطعة (b.note). ما يلمس SHOW_PN ولا b.name، فلو انفك يرجع كل شي مثل ما كان
+let HIDE_NM = false;
+function hideNm(){ return HIDE_NM && !STAFF; }
+function showPn(){ return SHOW_PN || hideNm(); }
+function noteOf(b){ return hideNm() ? (b.note || '').trim() : ''; }
+function syncNmBoxes(){ $('rShowPn').checked = showPn(); $('rHideNm').checked = hideNm(); $('rShortL').textContent = hideNm() ? 'رد مختصر (أرقام القطع والمجموع بس)' : 'رد مختصر (أسماء القطع والمجموع بس)'; }
 const ORDER_DISC = 20; // خصم الطلبية الافتراضي ٪ من سعر الشركه دايم (بدون ضريبة)، وإذا القطعة ما لها سعر شركه فمن سعر البيع
 const ORDER_TYPES = {
   urgent: { label: 'طلب مستعجل', time: 'يوصل خلال يومين تقريباً' },
@@ -853,7 +861,7 @@ function custName(b){
 function shortText(){
   const L = ['السلام عليكم ورحمة الله وبركاته', ''];
   const E = effPrices(); let total = 0, priced = 0, japan = false;
-  const nm = b => `🔹 ${custName(b)}${SHOW_PN ? ` (\u200E${customerNo(b.pn)}\u200F)` : ''}`;
+  const nm = b => hideNm() ? `🔹 \u200F\u200E${customerNo(b.pn)}\u200F${noteOf(b) ? ` — ${noteOf(b)}` : ''}` : `🔹 ${custName(b)}${SHOW_PN ? ` (\u200E${customerNo(b.pn)}\u200F)` : ''}`;
   const line = b => { const u = E.get(b).unit; if (u){ total += Math.round(u * b.qty * 100) / 100; priced++; }
     return `${nm(b)}${b.qty > 1 ? ` × ${b.qty}` : ''}${b.elec ? ' ⚡' : ''}`; };
   const grp = (head, arr) => { if (!arr.length) return; L.push(head); arr.forEach(b => L.push(line(b))); L.push(''); };
@@ -888,8 +896,9 @@ function fullText(){
     let name = (b.name || '').trim();
     if (!SHOW_PN && !b.nameEdited) name = name.replace(/\S*\d{4,}-[A-Z0-9]{3,}\S*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
     if (!SHOW_PN && !name) name = 'قطعة غيار';
-    if (SHOW_PN) L.push(`🔹 رقم القطعة: \u200E${customerNo(b.pn)}`);
-    if (name) L.push(SHOW_PN ? name : `🔹 ${name}`);
+    if (showPn()) L.push(`🔹 رقم القطعة: \u200E${customerNo(b.pn)}`);
+    if (hideNm()){ if (noteOf(b)) L.push(`📌 ${noteOf(b)}`); }
+    else if (name) L.push(SHOW_PN ? name : `🔹 ${name}`);
     const priceLine = (head) => {
       const pre = head ? head + ' — ' : '💵 ';
       if (!unit) return `${pre}الكمية ${b.qty}`;
@@ -920,7 +929,7 @@ function fullText(){
   L.push('الموسى لقطع غيار تويوتا ولكزس وديهاتسو');
   return L.join('\n');
 }
-function openSheet(){ renderItems(); renderTot(true); renderShip(true); $('rShowPn').checked = SHOW_PN; $('rText').value = replyText(); $('rSheet').classList.remove('hidden'); }
+function openSheet(){ renderItems(); renderTot(true); renderShip(true); syncNmBoxes(); $('rText').value = replyText(); $('rSheet').classList.remove('hidden'); }
 function renderItems(){
   const E = effPrices();
   $('rItems').innerHTML = BASKET.map((b, k) => {
@@ -936,7 +945,7 @@ function renderItems(){
       </div>` : '';
     return `<div class="bi">
       <div class="bi-row"><div class="bi-h"><span>${STAFF ? '' : b.avail ? '✅' : (isOrder(b) ? '📦' : '❌')}</span><span class="pn" style="font-size:14px">${esc(b.pn)}</span></div><button class="x" data-rm="${k}">حذف</button></div>
-      <input class="nm${(b.name || '').trim() ? '' : ' empty'}" data-nm="${k}" type="text" dir="auto" value="${esc(b.name || '')}" placeholder="اكتب اسم القطعة">
+      ${hideNm() ? `<div class="nmh" dir="auto">${esc((b.name || '').trim() || 'بدون اسم')}</div><input class="nm" data-note="${k}" type="text" dir="${b.note ? 'auto' : 'rtl'}" maxlength="200" value="${esc(b.note || '')}" placeholder="ملاحظة للزبون (اختياري)، مثل: تايلندي">` : `<input class="nm${(b.name || '').trim() ? '' : ' empty'}" data-nm="${k}" type="text" dir="auto" value="${esc(b.name || '')}" placeholder="اكتب اسم القطعة">`}
       ${over ? `<div class="warn">⚠️ المتوفر ${b.stock} بس</div>` : ''}
       ${belowMin ? `<div class="warn">⚠️ السعر بعد تعديل المجموع أقل من أدنى سعر (${fmt2(withVat(rr.min))} شامل الضريبة)</div>` : ''}
       ${(b.avail || isOrder(b)) ? `<div class="bi-row bi-q">${STAFF ? '' : `<label class="elec"><input type="checkbox" data-elec="${k}"${b.elec ? ' checked' : ''}> ⚡ كهربائية</label>`}<span style="flex:1"></span>${qtyBox}</div>` : ''}
@@ -1175,6 +1184,7 @@ function quoteLines(){
     let name = (b.name || '').trim();
     if (!SHOW_PN && !b.nameEdited) name = name.replace(/\S*\d{4,}-[A-Z0-9]{3,}\S*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
     if (!SHOW_PN && !name) name = 'قطعة غيار';
+    if (hideNm()) name = noteOf(b);
     const notes = [];
     if (isOrder(b)){ const t = ORDER_TYPES[b.order]; notes.push(t ? `طلبية (${t.label}) — ${t.time}` : 'طلبية'); }
     if (b.elec) notes.push('قطعة كهربائية');
@@ -1208,6 +1218,11 @@ async function buildQuotePdf(customer){
     for (const w of String(s).split(/\s+/)){ const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur){ out.push(cur); cur = w; } else cur = t; }
     if (cur) out.push(cur); return out;
   };
+  // الملاحظة بخط عريض، والكلمة الأطول من الخانة تنقسم عشان ما تطلع برا
+  const wrapNote = (s, maxW, size) => wrap(s, maxW, size, true).flatMap(t => {
+    const out = []; let cur = ''; for (const ch of t){ if (cur && x.measureText(cur + ch).width > maxW){ out.push(cur); cur = ch; } else cur += ch; }
+    return cur ? [...out, cur] : out;
+  });
   const box = (X, Y, w, h, fill, stroke, lw = 2) => { if (fill){ x.fillStyle = fill; x.fillRect(X, Y, w, h); } if (stroke){ x.strokeStyle = stroke; x.lineWidth = lw; x.strokeRect(X, Y, w, h); } };
   newPage();
   // شريط العنوان
@@ -1228,7 +1243,7 @@ async function buildQuotePdf(customer){
   infoBox(L, 'بيانات العرض', [['العميل:', customer || '—'], ['التاريخ:', ymd(today)], ['صالح حتى:', ymd(until)]]);
   y += bh + 40;
   // الجدول
-  const cols = [{ w: 84, t: 'م' }, { w: 0, t: 'الوصف' }, { w: 150, t: 'الكمية' }, { w: 255, t: 'سعر الوحدة *' }, { w: 265, t: 'الإجمالي *' }];
+  const cols = [{ w: 84, t: 'م' }, { w: 0, t: hideNm() ? 'رقم القطعة' : 'الوصف' }, { w: 150, t: 'الكمية' }, { w: 255, t: 'سعر الوحدة *' }, { w: 265, t: 'الإجمالي *' }];
   cols[1].w = CW - cols.reduce((a, c) => a + c.w, 0);
   let cx = R; for (const c of cols){ c.r = cx; c.l = cx - c.w; c.m = (c.r + c.l) / 2; cx -= c.w; }
   const headH = 72;
@@ -1242,8 +1257,9 @@ async function buildQuotePdf(customer){
   const closeTable = () => { x.strokeStyle = C422; x.lineWidth = 3; x.strokeRect(L, tableTop, CW, y - tableTop); };
   lines.forEach((l, i) => {
     const dl = [];
-    if (SHOW_PN) dl.push({ s: l.pn, size: 29, dir: 'ltr' });
-    for (const s2 of wrap(l.name, cols[1].w - 44, 29, false)) dl.push({ s: s2, size: 29 });
+    if (showPn()) dl.push({ s: l.pn, size: 29, dir: 'ltr' });
+    if (hideNm()) for (const s2 of wrapNote(l.name, cols[1].w - 44, 29)) dl.push({ s: s2, size: 29, bold: true, dir: /[\u0600-\u06FF]/.test(l.name) ? 'rtl' : 'ltr' });
+    else for (const s2 of wrap(l.name, cols[1].w - 44, 29, false)) dl.push({ s: s2, size: 29 });
     const rowH = Math.max(88, 30 + dl.length * 44 + 14);
     if (y + rowH > bottom - 30){ closeTable(); newPage(); y += 10; drawHead(); tableTop = y - headH; }
     box(L, y, CW, rowH, i % 2 ? ZEBRA : '#fff');
@@ -1387,8 +1403,10 @@ $('rOpen').onclick = () => { SHORT = false; $('rShort').checked = false; openShe
 $('rClose').onclick = () => $('rSheet').classList.add('hidden');
 $('rPdf').onclick = shareQuote;
 $('rShort').onchange = e => { SHORT = e.target.checked; $('rText').value = replyText(); };
-$('rShowPn').onchange = e => { SHOW_PN = e.target.checked; $('rText').value = replyText(); };
+$('rHideNm').onchange = e => { if (STAFF) return; HIDE_NM = e.target.checked; saveBasket(); syncNmBoxes(); renderItems(); $('rText').value = replyText(); };
+$('rShowPn').onchange = e => { SHOW_PN = e.target.checked; if (hideNm()){ HIDE_NM = false; saveBasket(); syncNmBoxes(); renderItems(); } $('rText').value = replyText(); }; // فك الرقم يفك الإخفاء بعد: ما تطلع رسالة بدون اسم ولا رقم
 $('rItems').addEventListener('input', e => {
+  const nt = e.target.dataset.note; if (nt != null){ if (STAFF) return; BASKET[+nt].note = e.target.value; e.target.dir = e.target.value ? 'auto' : 'rtl'; saveBasket(); $('rText').value = replyText(); return; }
   const n = e.target.dataset.nm; if (n == null) return;
   const b = BASKET[+n]; b.name = e.target.value; b.nameEdited = true; saveBasket();
   e.target.classList.toggle('empty', !b.name.trim()); $('rText').value = replyText();
@@ -1443,6 +1461,7 @@ $('lReset').onclick = async () => {
 try { const t = +sessionStorage.getItem('basketTot'); TOT = t > 0 ? t : null; } catch(e){}
 try { const sh = +sessionStorage.getItem('basketShip'); SHIP = sh > 0 ? sh : null; } catch(e){}
 try { BASKET = JSON.parse(sessionStorage.getItem('basket') || '[]'); BASKET.forEach(b => { if (!b.qty) b.qty = 1; if (b.net == null && b.price) b.net = Math.round(b.price / 1.15 * 100) / 100; }); } catch(e){ BASKET = []; }
+try { HIDE_NM = BASKET.length > 0 && sessionStorage.getItem('basketHide') === '1'; } catch(e){}
 async function start(){
   if (DEMO){ const st = location.hash === '#staff'; setStaff(st); USER = { email: 'demo', admin: !st, role: st ? 'staff' : 'admin' }; return openCatalog(false).catch(e => banner(esc(e.message))); }
   loading('جاري التحميل…', 0.01);
@@ -1993,7 +2012,7 @@ function resolveDoubt(box, del){
 function openImport(){
   if (STAFF) return; show('vImport'); linesToBox(); impSummary(); window.scrollTo(0, 0);
 }
-function impReset(){ LINES = []; NOTES = []; LEFT = []; IREP = []; IMP = null; ISUM = null; CROPS.clear(); CROPS_DIRTY = false; $('iText').value = ''; $('iSum').innerHTML = ''; impWipe(); impBtn(); }
+function impReset(){ LINES = []; NOTES = []; LEFT = []; IREP = []; IMP = null; ISUM = null; CROPS.clear(); CROPS_DIRTY = false; $('iText').value = ''; $('iSum').innerHTML = ''; if (!BASKET.length) HIDE_NM = false; impWipe(); impBtn(); }
 function startWalk(onlyOk){
   if (STAFF || IBUSY || NOTES.length || !ISUM) return; const { list } = mergeItems(parseAll(LINES).items); if (!list.length || list.some(x => x.why)) return;
   const L = list.map(x => ({ pn: x.pn, qty: x.qty, q: x.qty, name: x.name, crops: x.crops, st: '' })), avail = x => { const i = impFind(x.pn); if (i < 0) return false; const r = row(i); return r.q1 + r.q2 > 0; };
@@ -2071,7 +2090,7 @@ function wUndo(x){
   TOT = null; if (BASKET[k].qty > q){ BASKET[k].qty -= q; return -1; } BASKET.splice(k, 1); return k;
 }
 function wPut(x, i, a){
-  const r = row(i), same = x.added === r.pn && BASKET.find(b => b.pn === r.pn), old = same ? { name: same.name, nameEdited: same.nameEdited, elec: same.elec } : null, at = wUndo(x); let b = BASKET.find(z => z.pn === r.pn);
+  const r = row(i), same = x.added === r.pn && BASKET.find(b => b.pn === r.pn), old = same ? { name: same.name, nameEdited: same.nameEdited, elec: same.elec, note: same.note } : null, at = wUndo(x); let b = BASKET.find(z => z.pn === r.pn);
   if (b) b.qty += x.q;
   else { CQTY.set(r.pn, x.q); toggleBasket(i); b = BASKET[BASKET.length - 1]; b.qty = x.q; if (old) Object.assign(b, old); if (at >= 0){ BASKET.pop(); BASKET.splice(at, 0, b); } }
   if (!(b.name || '').trim() && !b.nameEdited && x.name) b.name = x.name;
@@ -2098,7 +2117,7 @@ function impBtn(){
 }
 
 /* ---------- حفظ القائمة على الجهاز ---------- */
-function impState(){ return { v: 1, imp: IMP, lines: IMP ? [] : LINES, notes: IMP ? [] : NOTES, left: IMP ? [] : LEFT, rep: IMP ? [] : IREP, lid: LID, basket: IMP ? BASKET : null, tot: TOT, ship: SHIP, dovr: [...DOVR], povr: [...POVR], vinc: [...VINC], cqty: [...CQTY] }; }
+function impState(){ return { v: 1, imp: IMP, lines: IMP ? [] : LINES, notes: IMP ? [] : NOTES, left: IMP ? [] : LEFT, rep: IMP ? [] : IREP, lid: LID, basket: IMP ? BASKET : null, tot: TOT, ship: SHIP, hide: HIDE_NM, dovr: [...DOVR], povr: [...POVR], vinc: [...VINC], cqty: [...CQTY] }; }
 function impActive(){ return !STAFF && IREADY && (IMP || LINES.some(l => l.t.trim()) || NOTES.length); }
 function impSave(now){
   if (!impActive()) return; clearTimeout(ISAVE); ISAVE = now ? null : setTimeout(impFlush, 250); if (now) impFlush();
@@ -2118,7 +2137,9 @@ async function impRestoreRun(){
     for (const [k, v] of cr || []) CROPS.set(k, v); LID = Math.max(LID, s.lid || 1);
     if (s.imp){
       IMP = s.imp; for (const [M, a] of [[DOVR, s.dovr], [POVR, s.povr], [VINC, s.vinc], [CQTY, s.cqty]]) for (const [k, v] of a || []) if (!M.has(k)) M.set(k, v);
+      const hide = !BASKET.length && !!s.hide; if (hide) HIDE_NM = true; // إخفاء الأسماء يرجع مع القائمة
       if (!HAD_SS && !BASKET.length && s.basket){ BASKET = s.basket; TOT = s.tot; SHIP = s.ship; saveBasket(); renderBasketBar(); } // الموقع انقفل: السلة ترجع مع القائمة
+      if (hide) HIDE_NM = true; // saveBasket يفكه لو السلة فاضية، والقائمة نفسها ما خلصت
     } else { LINES = s.lines || []; NOTES = s.notes || []; LEFT = s.left || []; IREP = s.rep || []; }
     impBtn();
   } catch(e){}
